@@ -20,10 +20,10 @@ export function Footer({ lang, t, onOpenAppModal }: FooterProps) {
   ];
 
   const floatingWhatsappHref = buildWhatsAppUrl(
-    siteConfig.contact.whatsappPrimary,
+    siteConfig.contact.baghdadPhoneDigits,
     lang === 'ar'
-      ? 'مرحباً فريق أوروك، أود الاستفسار عن منتجات وتوريد الكوفي شوب.'
-      : 'Hello URUK team, I would like to inquire about B2B café supplies.'
+      ? 'مرحباً فريق أوروك، أود الاستفسار عن السيروبات ومنتجات الكوفي شوب.'
+      : 'Hello URUK team, I would like to inquire about syrups and café beverage supplies.'
   );
 
   return (
@@ -61,7 +61,7 @@ export function Footer({ lang, t, onOpenAppModal }: FooterProps) {
               </ul>
             </div>
 
-            {/* Coverage & Direct */}
+            {/* Baghdad & Erbil Numbers (No Email) */}
             <div className="lg:col-span-3 space-y-3">
               <h3 className="text-xs font-semibold tracking-[0.14em] text-[#C5A059]">
                 {t.footer.coverageTitle}
@@ -69,13 +69,31 @@ export function Footer({ lang, t, onOpenAppModal }: FooterProps) {
               <p className="text-sm text-[#F5F0E6]/75 leading-relaxed">
                 {t.footer.coverageText}
               </p>
-              <div className="pt-2 space-y-1 text-sm tabular-nums">
-                <p dir="ltr" className="text-[#F5F0E6]/85">
-                  {siteConfig.contact.whatsappPrimaryDisplay}
-                </p>
-                <p dir="ltr" className="text-[#F5F0E6]/70">
-                  {siteConfig.contact.email}
-                </p>
+              <div className="pt-2 space-y-2 text-sm tabular-nums">
+                <div className="flex items-center justify-between gap-2 max-w-xs">
+                  <span className="text-xs font-semibold text-[#C5A059]">
+                    {t.footer.baghdadLabel}
+                  </span>
+                  <a
+                    dir="ltr"
+                    href={siteConfig.contact.baghdadTel}
+                    className="text-[#F5F0E6]/90 hover:text-[#C5A059] transition-colors"
+                  >
+                    {siteConfig.contact.baghdadPhoneDisplay}
+                  </a>
+                </div>
+                <div className="flex items-center justify-between gap-2 max-w-xs">
+                  <span className="text-xs font-semibold text-[#C5A059]">
+                    {t.footer.erbilLabel}
+                  </span>
+                  <a
+                    dir="ltr"
+                    href={siteConfig.contact.erbilTel}
+                    className="text-[#F5F0E6]/90 hover:text-[#C5A059] transition-colors"
+                  >
+                    {siteConfig.contact.erbilPhoneDisplay}
+                  </a>
+                </div>
               </div>
             </div>
 

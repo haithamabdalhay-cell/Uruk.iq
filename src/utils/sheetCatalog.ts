@@ -58,31 +58,21 @@ function mapCategoryToPillar(sheetCategory: string, productName: string): B2BCat
   const cat = sheetCategory.toLowerCase();
   const name = productName.toLowerCase();
 
-  if (
-    cat.includes('equipment') ||
-    name.includes('جهاز') ||
-    name.includes('blendtec') ||
-    name.includes('cafetto')
-  ) {
-    return 'equipment';
+  if (cat.includes('iced tea') || name.includes('iced tea') || name.includes('ice tea')) {
+    return 'iced_tea';
   }
-  if (
-    cat.includes('coffee') ||
-    cat.includes('uruk') ||
-    cat.includes('moreno') ||
-    cat.includes('turkish') ||
-    name.includes('قهوة تركية')
-  ) {
-    return 'coffee';
+  if (cat.includes('il doge') || name.includes('il doge') || name.includes('il-doge')) {
+    return 'il_doge';
   }
   if (
     cat.includes('powder') ||
-    cat.includes('sauce') ||
-    cat.includes('frappe') ||
     cat.includes('matcha') ||
-    cat.includes('zuma')
+    cat.includes('chai') ||
+    name.includes('zuma') ||
+    name.includes('chai') ||
+    name.includes('matcha')
   ) {
-    return 'powders';
+    return 'chai_matcha';
   }
   return 'syrups';
 }
@@ -247,23 +237,98 @@ export function normalizeGoogleSheetUrl(rawUrl: string): string {
   return trimmed;
 }
 
+interface AppsScriptRow {
+  category?: string;
+  name?: string;
+  unit?: string;
+  packQuantity?: number | string;
+  available?: boolean | string | number;
+  status?: string;
+}
+
+function parseAppsScriptJson(jsonText: string): CatalogProduct[] {
+  const payload = JSON.parse(jsonText) as
+    | AppsScriptRow[]
+    | { ok?: boolean; products?: AppsScriptRow[] };
+  const rows = Array.isArray(payload) ? payload : payload?.products;
+  if (!Array.isArray(rows)) {
+    throw new Error('NO_PRODUCTS_FOUND');
+  }
+
+  const productMap = new Map<string, CatalogProduct>();
+
+  for (const row of rows) {
+    const productName = (row.name ?? '').trim();
+    if (!productName) continue;
+
+    const rawCategory = (row.category ?? 'URUK').trim() || 'URUK';
+    const cleanCategory =
+      rawCategory === 'IL DOGE Syrups / Sauces' ? 'IL DOGE Sauces' : rawCategory;
+    const unit = (row.unit ?? 'Piece').trim() || 'Piece';
+    const packQuantity = Number(row.packQuantity) || 1;
+
+    let available = false;
+    if (typeof row.available === 'boolean') {
+      available = row.available;
+    } else if (typeof row.available === 'number') {
+      available = row.available > 0;
+    } else if (typeof row.available === 'string') {
+      available = interpretAvailability(row.available);
+    } else if (typeof row.status === 'string') {
+      available = interpretAvailability(row.status);
+    }
+
+    const key = `${cleanCategory.toLowerCase()}::${productName.toLowerCase()}`;
+    const existing = productMap.get(key);
+    const variant: CatalogVariant = { unit, packQuantity, available };
+
+    if (existing) {
+      const hasVariant = existing.variants.some(
+        (v) => v.unit.toLowerCase() === unit.toLowerCase() && v.packQuantity === packQuantity
+      );
+      if (!hasVariant) {
+        existing.variants.push(variant);
+      }
+      if (available) {
+        existing.available = true;
+      }
+    } else {
+      productMap.set(key, {
+        id: key,
+        name: productName,
+        sheetCategory: cleanCategory,
+        pillarKey: mapCategoryToPillar(cleanCategory, productName),
+        available,
+        variants: [variant],
+      });
+    }
+  }
+
+  return Array.from(productMap.values());
+}
+
 export async function fetchGoogleSheetCatalog(rawUrl: string): Promise<CatalogProduct[]> {
-  const csvUrl = normalizeGoogleSheetUrl(rawUrl);
-  if (!csvUrl) {
+  const targetUrl = normalizeGoogleSheetUrl(rawUrl);
+  if (!targetUrl) {
     throw new Error('EMPTY_URL');
   }
 
-  const response = await fetch(csvUrl, { cache: 'no-store' });
+  const response = await fetch(targetUrl, { redirect: 'follow' });
   if (!response.ok) {
     throw new Error(`HTTP_${response.status}`);
   }
 
   const text = await response.text();
-  if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+  const trimmed = text.trim();
+  if (trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html')) {
     throw new Error('SHEET_NOT_PUBLIC');
   }
 
-  const parsed = parseCatalogCsv(text);
+  const parsed =
+    trimmed.startsWith('{') || trimmed.startsWith('[')
+      ? parseAppsScriptJson(trimmed)
+      : parseCatalogCsv(text);
+
   if (parsed.length === 0) {
     throw new Error('NO_PRODUCTS_FOUND');
   }

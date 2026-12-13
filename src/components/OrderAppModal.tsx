@@ -66,7 +66,16 @@ export function OrderAppModal({ isOpen, onClose, lang, t }: OrderAppModalProps) 
             `Estimated Monthly Volume: ${monthlyVolume}`,
           ];
 
-    const whatsappUrl = createWhatsAppLeadUrl(siteConfig.contact.whatsappPrimary, lines);
+    const isErbil =
+      governorate.includes('أربيل') ||
+      governorate.includes('السليمانية') ||
+      governorate.toLowerCase().includes('erbil') ||
+      governorate.toLowerCase().includes('sulaymaniyah');
+    const targetDigits = isErbil
+      ? siteConfig.contact.erbilPhoneDigits
+      : siteConfig.contact.baghdadPhoneDigits;
+
+    const whatsappUrl = createWhatsAppLeadUrl(targetDigits, lines);
     setSubmittedUrl(whatsappUrl);
     triggerExternalLink(whatsappUrl);
   };

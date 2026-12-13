@@ -69,7 +69,12 @@ export function BaristaAcademy({ lang, t }: BaristaAcademyProps) {
             `Phone/WhatsApp: ${trimmedPhone}`,
           ];
 
-    const whatsappUrl = createWhatsAppLeadUrl(siteConfig.contact.whatsappPrimary, lines);
+    const isErbil = city.includes('أربيل') || city.toLowerCase().includes('erbil');
+    const targetDigits = isErbil
+      ? siteConfig.contact.erbilPhoneDigits
+      : siteConfig.contact.baghdadPhoneDigits;
+
+    const whatsappUrl = createWhatsAppLeadUrl(targetDigits, lines);
     setSubmittedUrl(whatsappUrl);
     triggerExternalLink(whatsappUrl);
   };

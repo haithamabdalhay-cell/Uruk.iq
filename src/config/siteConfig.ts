@@ -1,7 +1,6 @@
-import heroEspressoImg from '../assets/images/hero_uruk_espresso_1797177384612.jpg';
-import roasteryCraftImg from '../assets/images/roastery_uruk_craft_1797177385064.jpg';
-import signatureBlendImg from '../assets/images/uruk_signature_blend_1797177384894.jpg';
-import b2bBarImg from '../assets/images/b2b_cafe_solutions_1797177385986.jpg';
+import heroSyrupBeveragesImg from '../assets/images/hero_syrup_beverages_1797191067334.jpg';
+import storySyrupsBotanicalsImg from '../assets/images/story_syrups_botanicals_1797191067062.jpg';
+import b2bChaiMatchaBarImg from '../assets/images/b2b_chai_matcha_bar_1797191068113.jpg';
 import academyLatteImg from '../assets/images/barista_academy_training_1797177385636.jpg';
 
 export interface SiteConfig {
@@ -12,11 +11,12 @@ export interface SiteConfig {
     logoUrl: string;
   };
   contact: {
-    whatsappPrimary: string;
-    whatsappPrimaryDisplay: string;
-    whatsappSecondary: string;
-    whatsappSecondaryDisplay: string;
-    email: string;
+    baghdadPhoneDigits: string;
+    baghdadPhoneDisplay: string;
+    baghdadTel: string;
+    erbilPhoneDigits: string;
+    erbilPhoneDisplay: string;
+    erbilTel: string;
   };
   appLinks: {
     /** Paste live App Store URL here when ready; empty string shows Coming Soon + Early Access Modal */
@@ -33,13 +33,12 @@ export interface SiteConfig {
     digitalBusinessCard: string;
   };
   catalog: {
-    /** Paste your public Google Sheets URL here to auto-sync live availability for all visitors */
+    /** Live Google Apps Script Web App URL synced with your Google Sheet */
     googleSheetUrl: string;
   };
   images: {
-    heroEspresso: string;
-    roasteryCraft: string;
-    signatureBlend: string;
+    heroShowcase: string;
+    storyVisual: string;
     b2bSolutions: string;
     baristaAcademy: string;
   };
@@ -52,11 +51,12 @@ export const siteConfig: SiteConfig = {
     logoUrl: '',
   },
   contact: {
-    whatsappPrimary: '9647738000074',
-    whatsappPrimaryDisplay: '+964 773 800 0074',
-    whatsappSecondary: '9647709753878',
-    whatsappSecondaryDisplay: '+964 770 975 3878',
-    email: 'haithamabdalhay@gmail.com',
+    baghdadPhoneDigits: '9647738000074',
+    baghdadPhoneDisplay: '+964 773 800 0074',
+    baghdadTel: 'tel:+9647738000074',
+    erbilPhoneDigits: '9647709753878',
+    erbilPhoneDisplay: '+964 770 975 3878',
+    erbilTel: 'tel:+9647709753878',
   },
   appLinks: {
     iosAppUrl: '',
@@ -70,13 +70,13 @@ export const siteConfig: SiteConfig = {
     digitalBusinessCard: 'https://haithamabdalhay-cell.github.io/Bc/',
   },
   catalog: {
-    googleSheetUrl: '',
+    googleSheetUrl:
+      'https://script.google.com/macros/s/AKfycbygvj9bBPcPC2k2Bhn8s5vgTfJPQ4600-heo0JtK3SXJSMV0IcqCqq4eYkqoHaBzLzDPQ/exec',
   },
   images: {
-    heroEspresso: heroEspressoImg,
-    roasteryCraft: roasteryCraftImg,
-    signatureBlend: signatureBlendImg,
-    b2bSolutions: b2bBarImg,
+    heroShowcase: heroSyrupBeveragesImg,
+    storyVisual: storySyrupsBotanicalsImg,
+    b2bSolutions: b2bChaiMatchaBarImg,
     baristaAcademy: academyLatteImg,
   },
 };

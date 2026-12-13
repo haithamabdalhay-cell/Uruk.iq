@@ -20,14 +20,14 @@ export function Hero({ lang, t, onOpenAppModal }: HeroProps) {
       {/* Background Atmospheric Photo & Scrim */}
       <div className="absolute inset-0">
         <ResilientImage
-          src={siteConfig.images.heroEspresso}
+          src={siteConfig.images.heroShowcase}
           alt={
             lang === 'ar'
-              ? 'استخلاص إسبريسو قهوة مختصة في محمصة أوروك'
-              : 'URUK specialty coffee espresso extraction'
+              ? 'مشروبات أوروك: سيروبات عالمية وآيس تي وماتشا للكوفي شوب'
+              : 'URUK specialty syrups, iced tea, and matcha beverage bar'
           }
           className="w-full h-full object-cover object-center opacity-55"
-          fallbackLabel="URUK ROASTERY"
+          fallbackLabel="URUK BEVERAGE SOLUTIONS"
         />
         <div
           className="absolute inset-0 bg-gradient-to-b from-[#121110]/85 via-[#121110]/65 to-[#121110]"

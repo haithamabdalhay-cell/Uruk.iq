@@ -34,11 +34,11 @@ export function AppShowcase({ lang, t, onOpenAppModal }: AppShowcaseProps) {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-between gap-3 px-4 py-3 bg-[#121110] hover:bg-[#24211D] border border-[#C5A059]/35 rounded-md text-sm font-semibold text-[#F5F0E6] transition-colors whitespace-nowrap shrink-0"
+          className="min-w-0 inline-flex items-center justify-between gap-2 px-4 py-3 bg-[#121110] hover:bg-[#24211D] border border-[#C5A059]/35 rounded-md text-sm font-semibold text-[#F5F0E6] transition-colors"
         >
-          <span className="inline-flex items-center gap-2.5">
+          <span className="inline-flex items-center gap-2 min-w-0">
             <IconComponent className="w-4 h-4 text-[#C5A059] shrink-0" aria-hidden="true" />
-            <span>{label}</span>
+            <span className="truncate">{label}</span>
           </span>
           <ArrowIcon className="w-4 h-4 text-[#C5A059] shrink-0" aria-hidden="true" />
         </a>
@@ -49,13 +49,13 @@ export function AppShowcase({ lang, t, onOpenAppModal }: AppShowcaseProps) {
       <button
         type="button"
         onClick={onOpenAppModal}
-        className="inline-flex items-center justify-between gap-3 px-4 py-3 bg-[#121110] hover:bg-[#24211D] border border-[#C5A059]/25 hover:border-[#C5A059]/55 rounded-md text-sm font-semibold text-[#F5F0E6] transition-colors cursor-pointer"
+        className="min-w-0 inline-flex items-center justify-between gap-2 px-4 py-3 bg-[#121110] hover:bg-[#24211D] border border-[#C5A059]/25 hover:border-[#C5A059]/55 rounded-md text-sm font-semibold text-[#F5F0E6] transition-colors cursor-pointer"
       >
-        <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
+        <span className="inline-flex items-center gap-2 min-w-0">
           <IconComponent className="w-4 h-4 text-[#C5A059] shrink-0" aria-hidden="true" />
-          <span>{label}</span>
+          <span className="truncate">{label}</span>
         </span>
-        <span className="text-[11px] font-medium text-[#C5A059]/85 whitespace-nowrap shrink-0">
+        <span className="text-[11px] font-semibold text-[#C5A059] whitespace-nowrap shrink-0">
           {t.appShowcase.comingSoonBadge}
         </span>
       </button>

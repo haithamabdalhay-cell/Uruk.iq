@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import {
-  Coffee,
   Droplets,
-  Sparkles,
-  Wrench,
+  CupSoda,
+  Wine,
+  Leaf,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -29,11 +29,11 @@ interface B2BSolutionsProps {
   onOpenAppModal: () => void;
 }
 
-const categoryIcons: Record<B2BCategoryKey, typeof Coffee> = {
-  coffee: Coffee,
+const categoryIcons: Record<B2BCategoryKey, typeof Droplets> = {
   syrups: Droplets,
-  powders: Sparkles,
-  equipment: Wrench,
+  iced_tea: CupSoda,
+  il_doge: Wine,
+  chai_matcha: Leaf,
 };
 
 type AvailabilityFilter = 'all' | 'available' | 'unavailable';
@@ -47,7 +47,7 @@ export function B2BSolutions({
   onOpenSheetModal,
   onOpenAppModal,
 }: B2BSolutionsProps) {
-  const [activeCategory, setActiveCategory] = useState<B2BCategoryKey>('coffee');
+  const [activeCategory, setActiveCategory] = useState<B2BCategoryKey>('syrups');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSheetCat, setSelectedSheetCat] = useState<string>('ALL');
   const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>('all');
@@ -143,11 +143,11 @@ export function B2BSolutions({
                 src={siteConfig.images.b2bSolutions}
                 alt={
                   lang === 'ar'
-                    ? 'بار قهوة مختصة مجهز بحلول أوروك للكوفي شوب'
-                    : 'Modern specialty coffee bar supplied by URUK B2B solutions'
+                    ? 'بار مشروبات أوروك بالسيروبات والآيس تي والشاي المتبل والماتشا'
+                    : 'URUK modern café bar showcasing syrups, iced teas, spiced chai and matcha'
                 }
                 className="w-full h-full object-cover"
-                fallbackLabel="URUK B2B SUPPLY"
+                fallbackLabel="URUK BEVERAGE BAR"
               />
             </div>
             <div className="p-6 border-t border-[#C5A059]/20 bg-[#1A1816]">
