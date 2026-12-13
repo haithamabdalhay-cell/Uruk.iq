@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --uruk-bg: #121110;
+    --uruk-surface: #1F1D1A;
+    --uruk-elevated: #26231F;
+    --uruk-gold: #C5A059;
+    --uruk-gold-bright: #D4AF37;
+    --uruk-parchment: #F5F0E6;
+    --uruk-ink: #1A1816;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background-color: var(--uruk-bg);
+    color: var(--uruk-parchment);
+    font-family: "Cairo", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  html[lang="en"] body {
+    font-family: "Plus Jakarta Sans", "Cairo", system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-display-en {
+  font-family: "Cormorant Garamond", "Cinzel", Georgia, serif;
+}
+
+.font-inscribed {
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+}
+
+.font-arabic {
+  font-family: "Cairo", system-ui, sans-serif;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Mesopotamian cuneiform hairline grid texture */
+.uruk-hairline-grid {
+  background-image:
+    linear-gradient(to right, rgba(197, 160, 89, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(197, 160, 89, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

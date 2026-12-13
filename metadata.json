@@ -1,0 +1,6 @@
+{
+  "name": "URUK — Specialty Coffee Roastery & B2B Café Solutions",
+  "description": "أوروك — مهد الحضارة | محمصة قهوة مختصة، حلول توريد متكاملة للكوفي شوب، وأكاديمية تدريب الباريستا في بغداد مع توصيل لجميع محافظات العراق.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
