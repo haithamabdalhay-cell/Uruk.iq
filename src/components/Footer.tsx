@@ -33,7 +33,7 @@ export function Footer({ lang, t, onOpenAppModal }: FooterProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
             {/* Brand Column */}
             <div className="lg:col-span-4 space-y-4">
-              <UrukBrandMark lang={lang} />
+              <UrukBrandMark lang={lang} showTagline />
               <p className="text-xs font-medium tracking-[0.12em] text-[#C5A059]">
                 {t.brandTagline}
               </p>

@@ -32,6 +32,10 @@ export interface SiteConfig {
     linkedin: string;
     digitalBusinessCard: string;
   };
+  catalog: {
+    /** Paste your public Google Sheets URL here to auto-sync live availability for all visitors */
+    googleSheetUrl: string;
+  };
   images: {
     heroEspresso: string;
     roasteryCraft: string;
@@ -64,6 +68,9 @@ export const siteConfig: SiteConfig = {
     facebook: 'https://www.facebook.com/',
     linkedin: 'https://www.linkedin.com/',
     digitalBusinessCard: 'https://haithamabdalhay-cell.github.io/Bc/',
+  },
+  catalog: {
+    googleSheetUrl: '',
   },
   images: {
     heroEspresso: heroEspressoImg,

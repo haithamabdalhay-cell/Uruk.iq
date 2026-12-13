@@ -48,7 +48,7 @@ export function Navbar({ lang, t, onToggleLanguage, onOpenAppModal }: NavbarProp
           className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059] rounded-sm"
           aria-label="URUK Home"
         >
-          <UrukBrandMark lang={lang} />
+          <UrukBrandMark lang={lang} compact />
         </a>
 
         {/* Zone 2: Single-line Navigation Links */}

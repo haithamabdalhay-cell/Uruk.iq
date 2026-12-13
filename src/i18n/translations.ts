@@ -81,6 +81,52 @@ export interface TranslationContent {
     partnersList: { name: string; origin: string }[];
     bottomBannerText: string;
     bottomBannerCta: string;
+    catalog: {
+      title: string;
+      subtitle: string;
+      searchPlaceholder: string;
+      allCategories: string;
+      availabilityAll: string;
+      availabilityInStock: string;
+      availabilityOutOfStock: string;
+      availableBadge: string;
+      unavailableBadge: string;
+      unitPiece: string;
+      unitCarton: string;
+      packLabel: string;
+      totalLabel: string;
+      inStockCountLabel: string;
+      outOfStockCountLabel: string;
+      emptySearch: string;
+      showMoreBtn: string;
+      showLessBtn: string;
+      connectSheetBtn: string;
+      syncNowBtn: string;
+      syncingLabel: string;
+      sheetPromptText: string;
+      sheetConnectedText: string;
+      orderInAppShort: string;
+    };
+    sheetModal: {
+      title: string;
+      subtitle: string;
+      steps: string[];
+      urlLabel: string;
+      urlPlaceholder: string;
+      saveSyncBtn: string;
+      downloadCsvBtn: string;
+      resetDefaultBtn: string;
+      closeBtn: string;
+      savedSuccess: string;
+      sourceDefault: string;
+      sourceGoogle: string;
+      errors: {
+        emptyUrl: string;
+        notPublic: string;
+        noProducts: string;
+        fetchFailed: string;
+      };
+    };
   };
   appShowcase: {
     kicker: string;
@@ -461,6 +507,58 @@ export const translations: Record<Language, TranslationContent> = {
       bottomBannerText:
         'جميع هذه الفئات وأكثر من 200 صنف متوفرة للطلب الفوري والجملة عبر تطبيق أوروك الخاص بأصحاب الكوفي شوب.',
       bottomBannerCta: 'انتقل إلى تطبيق الطلب',
+      catalog: {
+        title: 'دليل أصناف أوروك الكامل وحالة التوفر',
+        subtitle:
+          'تصفح جميع الأصناف المرتبطة بشيت المنتجات مع بيان التوفر المباشر (متوفر / غير متوفر) بدون عرض أي أسعار — للطلب والأسعار استخدم تطبيق أوروك أو تواصل معنا.',
+        searchPlaceholder: 'ابحث باسم المنتج أو العلامة التجارية...',
+        allCategories: 'كل الفئات',
+        availabilityAll: 'الكل',
+        availabilityInStock: 'المتوفر فقط',
+        availabilityOutOfStock: 'غير متوفر',
+        availableBadge: 'متوفر',
+        unavailableBadge: 'غير متوفر حالياً',
+        unitPiece: 'قطعة',
+        unitCarton: 'كارتون',
+        packLabel: 'التعبئة',
+        totalLabel: 'إجمالي الأصناف',
+        inStockCountLabel: 'متوفر الآن',
+        outOfStockCountLabel: 'غير متوفر',
+        emptySearch: 'لا توجد أصناف مطابقة لبحثك الحالي.',
+        showMoreBtn: 'عرض جميع الأصناف',
+        showLessBtn: 'عرض ملخص أقل',
+        connectSheetBtn: 'ربط شيت Google',
+        syncNowBtn: 'تحديث من الشيت',
+        syncingLabel: 'جاري المزامنة...',
+        sheetPromptText: 'يتم العرض حالياً من قائمة الشيت المدمجة — يمكنك ربط رابط Google Sheet الخاص بك لتخزينه وتحديث حالة التوفر تلقائياً.',
+        sheetConnectedText: 'مرتبط بملف Google Sheet المحفوظ — حالة التوفر محدثة بدون عرض الأسعار.',
+        orderInAppShort: 'اطلب عبر التطبيق',
+      },
+      sheetModal: {
+        title: 'ربط وتخزين رابط Google Sheet للمنتجات',
+        subtitle:
+          'أدخل رابط جدول بيانات Google Sheets الخاص بك ليتم حفظه في المتصفح وسحب جميع الأصناف وحالة التوفر (متوفر / غير متوفر) تلقائياً بدون إظهار الأسعار.',
+        steps: [
+          'افتح Google Sheet واضغط "مشاركة (Share)" ثم اختر "أي شخص لديه الرابط (Anyone with the link · Viewer)".',
+          'تأكد من وجود عمود الحالة (متوفر / غير متوفر) أو عمود السعر الداخلي (حيث يُعتبر أكبر من 0 متوفراً و0 غير متوفر بدون عرض السعر).',
+          'الصق رابط الشيت بالأسفل واضغط "حفظ ومزامنة" لتخزين الرابط والبيانات.',
+        ],
+        urlLabel: 'رابط Google Sheet',
+        urlPlaceholder: 'https://docs.google.com/spreadsheets/d/.../edit',
+        saveSyncBtn: 'حفظ ومزامنة البيانات',
+        downloadCsvBtn: 'تحميل الشيت الجاهز (CSV بدون أسعار)',
+        resetDefaultBtn: 'استعادة القائمة الافتراضية',
+        closeBtn: 'إغلاق',
+        savedSuccess: 'تم حفظ رابط الشيت ومزامنة المنتجات بنجاح.',
+        sourceDefault: 'المصدر الحالي: القائمة المدمجة الافتراضية',
+        sourceGoogle: 'المصدر الحالي: Google Sheet مربوط ومحفوظ',
+        errors: {
+          emptyUrl: 'يرجى إدخال رابط Google Sheet أو رابط CSV صحيح.',
+          notPublic: 'الشيت غير مفتوح للقراءة العامة — تأكد من تفعيل "أي شخص لديه الرابط (Viewer)" في Google Sheets.',
+          noProducts: 'لم يتم العثور على منتجات صالحة داخل الملف — تحقق من أعمدة الشيت.',
+          fetchFailed: 'تعذر جلب البيانات من الرابط — تأكد من صحة الرابط والاتصال بالإنترنت.',
+        },
+      },
     },
     appShowcase: {
       kicker: 'الطلب الرقمي المباشر · URUK ORDERING APP',
@@ -907,6 +1005,58 @@ export const translations: Record<Language, TranslationContent> = {
       bottomBannerText:
         'All categories and 200+ professional SKUs are ready for immediate wholesale ordering inside the URUK B2B Ordering App.',
       bottomBannerCta: 'Go to Ordering App',
+      catalog: {
+        title: 'Full URUK Product Catalog & Live Availability',
+        subtitle:
+          'Browse every item synced from your product sheet with live stock status (Available / Currently Unavailable) without displaying prices — order via the URUK App.',
+        searchPlaceholder: 'Search by product name or brand...',
+        allCategories: 'All Categories',
+        availabilityAll: 'All',
+        availabilityInStock: 'Available Only',
+        availabilityOutOfStock: 'Unavailable',
+        availableBadge: 'Available',
+        unavailableBadge: 'Currently Unavailable',
+        unitPiece: 'Piece',
+        unitCarton: 'Carton',
+        packLabel: 'Pack',
+        totalLabel: 'Total Items',
+        inStockCountLabel: 'Available',
+        outOfStockCountLabel: 'Unavailable',
+        emptySearch: 'No items match your current search or filter.',
+        showMoreBtn: 'Show All Products',
+        showLessBtn: 'Show Fewer Items',
+        connectSheetBtn: 'Connect Google Sheet',
+        syncNowBtn: 'Sync Sheet',
+        syncingLabel: 'Syncing...',
+        sheetPromptText: 'Currently using the built-in product list — link your Google Sheet URL to store it and sync live availability.',
+        sheetConnectedText: 'Connected to your saved Google Sheet — live availability synced without displaying prices.',
+        orderInAppShort: 'Order via App',
+      },
+      sheetModal: {
+        title: 'Connect & Store Your Google Sheet',
+        subtitle:
+          'Paste your Google Sheets link to save it locally and automatically sync all products and stock status (Available / Unavailable) without exposing prices.',
+        steps: [
+          'In Google Sheets, click Share and set General Access to "Anyone with the link (Viewer)".',
+          'Include a Status column (Available / Unavailable) or your numeric sheet column (values above 0 are marked Available, 0 is marked Unavailable — prices are never shown).',
+          'Paste your Google Sheet link below and click Save & Sync.',
+        ],
+        urlLabel: 'Google Sheet URL',
+        urlPlaceholder: 'https://docs.google.com/spreadsheets/d/.../edit',
+        saveSyncBtn: 'Save & Sync Sheet',
+        downloadCsvBtn: 'Download Ready CSV (Price-Free)',
+        resetDefaultBtn: 'Reset to Built-In List',
+        closeBtn: 'Close',
+        savedSuccess: 'Google Sheet link saved and product catalog synced.',
+        sourceDefault: 'Active Source: Built-in catalog',
+        sourceGoogle: 'Active Source: Saved Google Sheet',
+        errors: {
+          emptyUrl: 'Please enter a valid Google Sheets or CSV URL.',
+          notPublic: 'This sheet is private — set Google Sheets sharing to "Anyone with the link (Viewer)".',
+          noProducts: 'No valid product rows were found in that sheet.',
+          fetchFailed: 'Unable to fetch sheet data — check the link and try again.',
+        },
+      },
     },
     appShowcase: {
       kicker: 'DIGITAL B2B PROCUREMENT · URUK ORDERING APP',
