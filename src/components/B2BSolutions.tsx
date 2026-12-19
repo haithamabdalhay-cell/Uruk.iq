@@ -1,18 +1,20 @@
 import { motion } from 'motion/react';
-import { ArrowUpLeft, ArrowUpRight, MessageCircle } from 'lucide-react';
+import { ArrowUpLeft, ArrowUpRight, BookOpen, Smartphone } from 'lucide-react';
 import { Language, TranslationContent } from '../i18n/translations';
 import { siteConfig } from '../config/siteConfig';
+import { BrandCatalogKey } from '../data/brandCatalogs';
 import { ResilientImage } from './ResilientImage';
 import { Reveal, URUK_EASE } from './MotionPrimitives';
 
 interface B2BSolutionsProps {
   lang: Language;
   t: TranslationContent;
-  onRequestCatalog: (brandName: string | null) => void;
+  onOpenCatalog: (brandKey: BrandCatalogKey) => void;
+  onOpenAppModal: () => void;
 }
 
 interface BrandGalleryItem {
-  key: 'sweetbird' | 'il_doge' | 'zuma';
+  key: BrandCatalogKey;
   title: string;
   origin: string;
   category: string;
@@ -22,8 +24,18 @@ interface BrandGalleryItem {
   sourceAlt: string;
 }
 
-export function B2BSolutions({ lang, t, onRequestCatalog }: B2BSolutionsProps) {
+export function B2BSolutions({
+  lang,
+  t,
+  onOpenCatalog,
+  onOpenAppModal,
+}: B2BSolutionsProps) {
   const ArrowIcon = lang === 'ar' ? ArrowUpLeft : ArrowUpRight;
+
+  const orderingAppUrl =
+    siteConfig.appLinks.webPortalUrl ||
+    siteConfig.appLinks.iosAppUrl ||
+    siteConfig.appLinks.androidAppUrl;
 
   const brands: BrandGalleryItem[] = [
     {
@@ -87,13 +99,13 @@ export function B2BSolutions({ lang, t, onRequestCatalog }: B2BSolutionsProps) {
           </p>
         </Reveal>
 
-        {/* 3 Tall Vertical Obsidian Studio Pedestal Cards (Business River Style) */}
+        {/* 3 Tall Vertical Obsidian Studio Pedestal Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
           {brands.map((brand, idx) => (
             <Reveal key={brand.key} delay={idx * 0.1} y={30} className="flex">
               <motion.button
                 type="button"
-                onClick={() => onRequestCatalog(brand.title)}
+                onClick={() => onOpenCatalog(brand.key)}
                 whileHover={{ y: -6 }}
                 transition={{ duration: 0.3, ease: URUK_EASE }}
                 className="group w-full flex flex-col text-start bg-[#171411] hover:bg-[#1B1713] border border-[#DBB96B]/22 hover:border-[#DBB96B]/60 rounded-lg p-3.5 sm:p-4 shadow-[0_20px_50px_rgba(0,0,0,0.45)] transition-colors duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DBB96B]"
@@ -108,7 +120,6 @@ export function B2BSolutions({ lang, t, onRequestCatalog }: B2BSolutionsProps) {
                     className={`w-full h-full ${brand.imageFitClass} transition-transform duration-700 ease-out group-hover:scale-[1.045]`}
                     fallbackTitle={brand.title}
                   />
-                  {/* Delicate gold sheen sweep on hover */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5 rounded-md"
@@ -148,16 +159,43 @@ export function B2BSolutions({ lang, t, onRequestCatalog }: B2BSolutionsProps) {
           ))}
         </div>
 
-        {/* Single Centered Primary Catalog CTA */}
-        <Reveal delay={0.18} y={18} className="flex flex-col items-center gap-3 pt-2">
-          <button
-            type="button"
-            onClick={() => onRequestCatalog(null)}
-            className="group inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-gradient-to-r from-[#B78F3A] via-[#CAA553] to-[#DBB96B] text-[#121110] font-bold text-sm sm:text-base rounded-[4px] shadow-[0_14px_40px_rgba(197,160,89,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_48px_rgba(219,185,107,0.3)] whitespace-nowrap cursor-pointer"
-          >
-            <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{t.b2b.primaryCatalogCta}</span>
-          </button>
+        {/* Centered Instant Catalog CTA + Ordering App CTA */}
+        <Reveal delay={0.18} y={18} className="flex flex-col items-center gap-4 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3.5">
+            <button
+              type="button"
+              onClick={() => onOpenCatalog('sweetbird')}
+              className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-gradient-to-r from-[#B78F3A] via-[#CAA553] to-[#DBB96B] text-[#121110] font-bold text-sm sm:text-base rounded-[4px] shadow-[0_14px_40px_rgba(197,160,89,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_48px_rgba(219,185,107,0.3)] whitespace-nowrap cursor-pointer"
+            >
+              <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{t.b2b.primaryCatalogCta}</span>
+            </button>
+
+            {orderingAppUrl ? (
+              <a
+                href={orderingAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-transparent hover:bg-[#1E1914] border border-[#C5A059]/45 hover:border-[#DBB96B] text-[#F5EFE4] font-semibold text-sm sm:text-base rounded-[4px] transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap"
+              >
+                <Smartphone className="w-4 h-4 text-[#DBB96B] shrink-0" aria-hidden="true" />
+                <span>{t.catalogViewer.openOrderingApp}</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenAppModal}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-transparent hover:bg-[#1E1914] border border-[#C5A059]/45 hover:border-[#DBB96B] text-[#F5EFE4] font-semibold text-sm sm:text-base rounded-[4px] transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap cursor-pointer"
+              >
+                <Smartphone className="w-4 h-4 text-[#DBB96B] shrink-0" aria-hidden="true" />
+                <span>{t.catalogViewer.openOrderingApp}</span>
+                <span className="text-[10px] font-bold text-[#DBB96B] border border-[#C5A059]/35 px-1.5 py-0.5 rounded-[3px]">
+                  {t.appShowcase.comingSoonBadge}
+                </span>
+              </button>
+            )}
+          </div>
+
           <p className="text-xs text-[#B9AD9A]/75 text-center">
             {t.b2b.noPriceNotice}
           </p>

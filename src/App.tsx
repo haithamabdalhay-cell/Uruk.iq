@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Language, translations } from './i18n/translations';
+import { BrandCatalogKey } from './data/brandCatalogs';
 import { IntroSplash } from './components/IntroSplash';
 import { ScrollProgressBar } from './components/MotionPrimitives';
 import { Navbar } from './components/Navbar';
@@ -12,7 +13,7 @@ import { BaristaAcademy } from './components/BaristaAcademy';
 import { LocationsContact } from './components/LocationsContact';
 import { Footer } from './components/Footer';
 import { OrderAppModal } from './components/OrderAppModal';
-import { CatalogWhatsAppModal } from './components/CatalogWhatsAppModal';
+import { BrandCatalogModal } from './components/BrandCatalogModal';
 
 const STORAGE_KEY = 'uruk_lang';
 
@@ -34,8 +35,8 @@ export default function App() {
   const [introFinished, setIntroFinished] = useState<boolean>(false);
 
   const [isAppModalOpen, setIsAppModalOpen] = useState(false);
-  const [isCatalogModalOpen, setIsCatalogModalOpen] = useState(false);
-  const [selectedCatalogBrand, setSelectedCatalogBrand] = useState<string | null>(null);
+  const [isCatalogOpen, setIsCatalogOpen] = useState(false);
+  const [selectedBrandKey, setSelectedBrandKey] = useState<BrandCatalogKey>('sweetbird');
 
   const t = translations[lang];
 
@@ -50,9 +51,9 @@ export default function App() {
     setShowIntro(true);
   }, []);
 
-  const handleRequestCatalog = useCallback((brandName: string | null) => {
-    setSelectedCatalogBrand(brandName);
-    setIsCatalogModalOpen(true);
+  const handleOpenCatalog = useCallback((brandKey: BrandCatalogKey) => {
+    setSelectedBrandKey(brandKey);
+    setIsCatalogOpen(true);
   }, []);
 
   useEffect(() => {
@@ -101,7 +102,8 @@ export default function App() {
           <B2BSolutions
             lang={lang}
             t={t}
-            onRequestCatalog={handleRequestCatalog}
+            onOpenCatalog={handleOpenCatalog}
+            onOpenAppModal={() => setIsAppModalOpen(true)}
           />
           <AppShowcase lang={lang} t={t} onOpenAppModal={() => setIsAppModalOpen(true)} />
           <BaristaAcademy key={`academy-${lang}`} lang={lang} t={t} />
@@ -123,12 +125,13 @@ export default function App() {
           t={t}
         />
 
-        <CatalogWhatsAppModal
-          isOpen={isCatalogModalOpen}
-          onClose={() => setIsCatalogModalOpen(false)}
+        <BrandCatalogModal
+          isOpen={isCatalogOpen}
+          initialBrand={selectedBrandKey}
+          onClose={() => setIsCatalogOpen(false)}
+          onOpenAppModal={() => setIsAppModalOpen(true)}
           lang={lang}
           t={t}
-          selectedBrand={selectedCatalogBrand}
         />
       </div>
     </MotionConfig>

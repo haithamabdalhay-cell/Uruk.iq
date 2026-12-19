@@ -266,6 +266,16 @@ export interface TranslationContent {
     closeLabel: string;
     note: string;
   };
+  catalogViewer: {
+    searchPlaceholder: string;
+    emptyState: string;
+    sugarFreeTag: string;
+    openOrderingApp: string;
+    whatsappLabel: string;
+    baghdadShort: string;
+    erbilShort: string;
+    closeLabel: string;
+  };
 }
 
 export const translations: Record<Language, TranslationContent> = {
@@ -316,8 +326,8 @@ export const translations: Record<Language, TranslationContent> = {
         },
         {
           number: '02.',
-          title: 'كتالوج مباشر',
-          text: 'اطلب القائمة الرسمية عبر واتساب.',
+          title: 'كتالوجات فورية',
+          text: 'تصفح جميع النكهات مباشرة بالموقع.',
         },
         {
           number: '03.',
@@ -353,11 +363,11 @@ export const translations: Record<Language, TranslationContent> = {
       kicker: 'الحلول',
       headline: 'خطوط توريد متخصصة',
       subheadline: 'بدون أسعار عامة — حالة التوفر فقط.',
-      noPriceNotice: 'الأسعار التعاقدية وتفاصيل الجملة تُرسل حصراً عبر واتساب أو التطبيق.',
+      noPriceNotice: 'تُعرض الأصناف بدون أسعار — اطلب عبر تطبيق أوروك أو واتساب.',
       highlightsLabel: 'المزايا',
       brandsLabel: 'العلامات',
-      requestCatalogBtn: 'اطلب الكتالوج',
-      primaryCatalogCta: 'اطلب الكتالوج عبر واتساب',
+      requestCatalogBtn: 'تصفح الكتالوج',
+      primaryCatalogCta: 'فتح الكتالوجات',
       categories: [
         {
           key: 'syrups',
@@ -675,6 +685,16 @@ export const translations: Record<Language, TranslationContent> = {
       closeLabel: 'إغلاق',
       note: 'لا تُعرض أسعار عامة — نرسل قائمة الجملة الخاصة بمقهاك مباشرة.',
     },
+    catalogViewer: {
+      searchPlaceholder: 'ابحث عن نكهة...',
+      emptyState: 'لا توجد نكهات مطابقة.',
+      sugarFreeTag: 'خالٍ من السكر',
+      openOrderingApp: 'فتح تطبيق الطلب',
+      whatsappLabel: 'استفسار',
+      baghdadShort: 'بغداد',
+      erbilShort: 'أربيل',
+      closeLabel: 'إغلاق',
+    },
   },
   en: {
     dir: 'ltr',
@@ -723,8 +743,8 @@ export const translations: Record<Language, TranslationContent> = {
         },
         {
           number: '02.',
-          title: 'Private Catalog',
-          text: 'Direct wholesale list via WhatsApp.',
+          title: 'Instant Catalogs',
+          text: 'Browse every flavor directly on site.',
         },
         {
           number: '03.',
@@ -760,11 +780,11 @@ export const translations: Record<Language, TranslationContent> = {
       kicker: 'Solutions',
       headline: 'Focused Supply Lines',
       subheadline: 'No public prices — live stock only.',
-      noPriceNotice: 'Contract wholesale pricing is shared privately via WhatsApp or the App.',
+      noPriceNotice: 'Items shown without prices — order via the URUK App or WhatsApp.',
       highlightsLabel: 'Key Specs',
       brandsLabel: 'Lines',
-      requestCatalogBtn: 'Request Catalog',
-      primaryCatalogCta: 'Request Catalog via WhatsApp',
+      requestCatalogBtn: 'Browse Catalog',
+      primaryCatalogCta: 'Open Catalogs',
       categories: [
         {
           key: 'syrups',
@@ -1081,6 +1101,16 @@ export const translations: Record<Language, TranslationContent> = {
       erbilCity: 'Erbil',
       closeLabel: 'Close',
       note: 'No public prices — we share your tailored wholesale catalog directly.',
+    },
+    catalogViewer: {
+      searchPlaceholder: 'Search flavors...',
+      emptyState: 'No matching flavors.',
+      sugarFreeTag: 'Sugar-Free',
+      openOrderingApp: 'Open Ordering App',
+      whatsappLabel: 'Inquiry',
+      baghdadShort: 'Baghdad',
+      erbilShort: 'Erbil',
+      closeLabel: 'Close',
     },
   },
 };
