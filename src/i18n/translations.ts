@@ -307,7 +307,7 @@ export const translations: Record<Language, TranslationContent> = {
       metrics: [
         { value: '+45', label: 'سيروب Sweetbird' },
         { value: '29', label: 'نكهة IL DOGE' },
-        { value: '18', label: 'محافظة عراقية' },
+        { value: '19', label: 'محافظة عراقية' },
       ],
       visualCaptionTitle: 'Sweetbird · IL DOGE · ZUMA',
       visualCaptionSubtitle: 'سيروبات · آيس تي · تشاي · ماتشا',
@@ -565,7 +565,7 @@ export const translations: Record<Language, TranslationContent> = {
       coverageCard: {
         label: 'التغطية',
         title: 'أربيل وكافة المحافظات',
-        description: 'شحن مباشر لـ 18 محافظة عراقية.',
+        description: 'شحن مباشر لـ 19 محافظة عراقية.',
         governorates: [
           'بغداد', 'أربيل', 'السليمانية', 'دهوك', 'الموصل', 'البصرة',
           'النجف', 'كربلاء', 'كركوك', 'بابل', 'الأنبار', 'واسط',
@@ -724,7 +724,7 @@ export const translations: Record<Language, TranslationContent> = {
       metrics: [
         { value: '45+', label: 'Sweetbird Syrups' },
         { value: '29', label: 'IL DOGE Flavors' },
-        { value: '18', label: 'Governorates' },
+        { value: '19', label: 'Governorates' },
       ],
       visualCaptionTitle: 'Sweetbird · IL DOGE · ZUMA',
       visualCaptionSubtitle: 'Syrups · Iced Tea · Chai · Matcha',
@@ -982,7 +982,7 @@ export const translations: Record<Language, TranslationContent> = {
       coverageCard: {
         label: 'Coverage',
         title: 'Erbil & Nationwide',
-        description: 'Direct freight to 18 governorates.',
+        description: 'Direct freight to 19 governorates.',
         governorates: [
           'Baghdad', 'Erbil', 'Sulaymaniyah', 'Duhok', 'Mosul', 'Basra',
           'Najaf', 'Karbala', 'Kirkuk', 'Babil', 'Anbar', 'Wasit',
