@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { Language, translations } from './i18n/translations';
 import { siteConfig } from './config/siteConfig';
 import {
@@ -7,6 +8,8 @@ import {
   saveStoredSheetState,
   SheetSyncState,
 } from './utils/sheetCatalog';
+import { IntroSplash } from './components/IntroSplash';
+import { ScrollProgressBar } from './components/MotionPrimitives';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { BrandStory } from './components/BrandStory';
@@ -33,6 +36,10 @@ export default function App() {
     return 'ar';
   });
 
+  // Plays the creative golden wave intro on every fresh load and refresh
+  const [showIntro, setShowIntro] = useState<boolean>(true);
+  const [introFinished, setIntroFinished] = useState<boolean>(false);
+
   const [isAppModalOpen, setIsAppModalOpen] = useState(false);
   const [isSheetModalOpen, setIsSheetModalOpen] = useState(false);
   const [isSyncingSheet, setIsSyncingSheet] = useState(false);
@@ -41,6 +48,17 @@ export default function App() {
   );
 
   const t = translations[lang];
+
+  const handleIntroComplete = useCallback(() => {
+    setShowIntro(false);
+    setIntroFinished(true);
+  }, []);
+
+  const handleReplayIntro = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    setIntroFinished(false);
+    setShowIntro(true);
+  }, []);
 
   const handleSyncSheet = useCallback(async (urlToFetch?: string) => {
     const targetUrl = urlToFetch ?? sheetState.sheetUrl;
@@ -79,8 +97,8 @@ export default function App() {
     document.documentElement.dir = t.dir;
     document.title =
       lang === 'ar'
-        ? 'أوروك — محمصة قهوة مختصة وحلول الكوفي شوب | URUK'
-        : 'URUK — Specialty Coffee Roastery & B2B Café Solutions';
+        ? 'أوروك — حلول السيروبات والمشروبات للكوفي شوب | URUK'
+        : 'URUK — Syrups, Iced Tea, Chai & Matcha B2B Solutions';
 
     try {
       window.localStorage.setItem(STORAGE_KEY, lang);
@@ -90,49 +108,71 @@ export default function App() {
   }, [lang, t.dir]);
 
   return (
-    <div dir={t.dir} className="min-h-screen bg-[#121110] text-[#F5F0E6]">
-      <Navbar
-        lang={lang}
-        t={t}
-        onToggleLanguage={setLang}
-        onOpenAppModal={() => setIsAppModalOpen(true)}
-      />
+    <MotionConfig reducedMotion="never">
+      <div dir={t.dir} className="min-h-screen bg-[#121110] text-[#F5EFE4] overflow-x-clip">
+        <ScrollProgressBar />
 
-      <main>
-        <Hero lang={lang} t={t} onOpenAppModal={() => setIsAppModalOpen(true)} />
-        <BrandStory lang={lang} t={t} />
-        <B2BSolutions
+        <IntroSplash
+          lang={lang}
+          greeting={t.intro.greeting}
+          skipLabel={t.intro.skip}
+          visible={showIntro}
+          onComplete={handleIntroComplete}
+        />
+
+        <Navbar
           lang={lang}
           t={t}
-          sheetState={sheetState}
-          isSyncingSheet={isSyncingSheet}
-          onSyncNow={() => void handleSyncSheet()}
-          onOpenSheetModal={() => setIsSheetModalOpen(true)}
+          onToggleLanguage={setLang}
           onOpenAppModal={() => setIsAppModalOpen(true)}
         />
-        <AppShowcase lang={lang} t={t} onOpenAppModal={() => setIsAppModalOpen(true)} />
-        <BaristaAcademy key={`academy-${lang}`} lang={lang} t={t} />
-        <LocationsContact key={`contact-${lang}`} lang={lang} t={t} />
-      </main>
 
-      <Footer lang={lang} t={t} onOpenAppModal={() => setIsAppModalOpen(true)} />
+        <main>
+          <Hero
+            lang={lang}
+            t={t}
+            introFinished={introFinished}
+            onOpenAppModal={() => setIsAppModalOpen(true)}
+          />
+          <BrandStory lang={lang} t={t} />
+          <B2BSolutions
+            lang={lang}
+            t={t}
+            sheetState={sheetState}
+            isSyncingSheet={isSyncingSheet}
+            onSyncNow={() => void handleSyncSheet()}
+            onOpenSheetModal={() => setIsSheetModalOpen(true)}
+            onOpenAppModal={() => setIsAppModalOpen(true)}
+          />
+          <AppShowcase lang={lang} t={t} onOpenAppModal={() => setIsAppModalOpen(true)} />
+          <BaristaAcademy key={`academy-${lang}`} lang={lang} t={t} />
+          <LocationsContact key={`contact-${lang}`} lang={lang} t={t} />
+        </main>
 
-      <OrderAppModal
-        key={`order-${lang}`}
-        isOpen={isAppModalOpen}
-        onClose={() => setIsAppModalOpen(false)}
-        lang={lang}
-        t={t}
-      />
+        <Footer
+          lang={lang}
+          t={t}
+          onOpenAppModal={() => setIsAppModalOpen(true)}
+          onReplayIntro={handleReplayIntro}
+        />
 
-      <SheetSyncModal
-        key={`sheet-${lang}`}
-        isOpen={isSheetModalOpen}
-        onClose={() => setIsSheetModalOpen(false)}
-        t={t}
-        sheetState={sheetState}
-        onSyncComplete={(nextState) => setSheetState(nextState)}
-      />
-    </div>
+        <OrderAppModal
+          key={`order-${lang}`}
+          isOpen={isAppModalOpen}
+          onClose={() => setIsAppModalOpen(false)}
+          lang={lang}
+          t={t}
+        />
+
+        <SheetSyncModal
+          key={`sheet-${lang}`}
+          isOpen={isSheetModalOpen}
+          onClose={() => setIsSheetModalOpen(false)}
+          t={t}
+          sheetState={sheetState}
+          onSyncComplete={(nextState) => setSheetState(nextState)}
+        />
+      </div>
+    </MotionConfig>
   );
 }

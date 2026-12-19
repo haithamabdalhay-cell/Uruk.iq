@@ -1,109 +1,169 @@
-import { ArrowDown, ArrowLeft, ArrowRight, GraduationCap, Smartphone } from 'lucide-react';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Language, TranslationContent } from '../i18n/translations';
 import { siteConfig } from '../config/siteConfig';
 import { ResilientImage } from './ResilientImage';
+import { UrukBrandMark } from './UrukBrandMark';
+import { Reveal, URUK_EASE } from './MotionPrimitives';
 
 interface HeroProps {
   lang: Language;
   t: TranslationContent;
+  introFinished: boolean;
   onOpenAppModal: () => void;
 }
 
-export function Hero({ lang, t, onOpenAppModal }: HeroProps) {
+export function Hero({ lang, t, introFinished, onOpenAppModal }: HeroProps) {
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const heroRef = useRef<HTMLElement>(null);
+
+  // Continuous scroll-linked depth parallax & gentle zoom on hero photography
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const imageY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
+  const imageScale = useTransform(scrollYProgress, [0, 1], [1.0, 1.1]);
+  const copyY = useTransform(scrollYProgress, [0, 1], ['0%', '-10%']);
 
   return (
-    <section
-      id="home"
-      className="relative min-h-[calc(100vh-4rem)] flex flex-col justify-between overflow-hidden bg-[#121110]"
-    >
-      {/* Background Atmospheric Photo & Scrim */}
-      <div className="absolute inset-0">
-        <ResilientImage
-          src={siteConfig.images.heroShowcase}
-          alt={
-            lang === 'ar'
-              ? 'مشروبات أوروك: سيروبات عالمية وآيس تي وماتشا للكوفي شوب'
-              : 'URUK specialty syrups, iced tea, and matcha beverage bar'
-          }
-          className="w-full h-full object-cover object-center opacity-55"
-          fallbackLabel="URUK BEVERAGE SOLUTIONS"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-b from-[#121110]/85 via-[#121110]/65 to-[#121110]"
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 uruk-hairline-grid pointer-events-none"
-          aria-hidden="true"
-        />
-      </div>
-
-      {/* Main Content */}
-      <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-16 pb-12 lg:pt-24 lg:pb-16 my-auto">
-        <div className="max-w-3xl">
-          <p className="text-xs sm:text-sm font-medium tracking-[0.14em] text-[#C5A059] mb-5">
-            {t.hero.kicker}
-          </p>
-
-          <h1
-            className={`text-balance font-bold text-[#F5F0E6] leading-[1.15] mb-6 ${
-              lang === 'en' ? 'font-display-en tracking-tight' : 'font-arabic'
-            }`}
-            style={{ fontSize: 'clamp(2.25rem, 4.4vw, 3.85rem)' }}
+    <section ref={heroRef} id="top" className="relative bg-[#121110] overflow-hidden">
+      {/* Ultra-minimal gallery split Hero */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-16 lg:pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+          {/* Narrative Column — Crisp & Quiet */}
+          <motion.div
+            style={{ y: copyY }}
+            className="lg:col-span-5 flex flex-col justify-center space-y-6"
           >
-            {t.hero.headline}
-          </h1>
-
-          <p className="text-base sm:text-lg text-[#F5F0E6]/82 leading-relaxed max-w-2xl mb-10">
-            {t.hero.subheadline}
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-            <button
-              type="button"
-              onClick={onOpenAppModal}
-              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#C5A059] hover:bg-[#D4AF37] text-[#121110] font-bold text-sm sm:text-base rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F0E6]"
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={introFinished ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+              transition={{ duration: 0.65, delay: 0.05, ease: URUK_EASE }}
             >
-              <Smartphone className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{t.hero.primaryCta}</span>
-              <ArrowIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </button>
+              <UrukBrandMark lang={lang} showTagline />
+            </motion.div>
 
-            <a
-              href="#academy"
-              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 border border-[#C5A059]/45 hover:border-[#C5A059] text-[#F5F0E6] hover:text-[#C5A059] bg-[#1A1816]/60 font-semibold text-sm sm:text-base rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059]"
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={introFinished ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+              transition={{ duration: 0.6, delay: 0.14, ease: URUK_EASE }}
+              className="text-xs font-semibold tracking-[0.18em] text-[#C5A059]"
             >
-              <GraduationCap className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{t.hero.secondaryCta}</span>
-            </a>
+              {t.hero.kicker}
+            </motion.p>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 26 }}
+              animate={introFinished ? { opacity: 1, y: 0 } : { opacity: 0, y: 26 }}
+              transition={{ duration: 0.78, delay: 0.2, ease: URUK_EASE }}
+              className={`text-balance text-[clamp(2.4rem,4.6vw,4.15rem)] font-bold leading-[1.12] text-[#F5EFE4] ${
+                lang === 'en' ? 'font-display-en' : 'font-arabic'
+              }`}
+            >
+              {t.hero.headline}
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              animate={introFinished ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+              transition={{ duration: 0.68, delay: 0.3, ease: URUK_EASE }}
+              className="text-base sm:text-lg text-[#B9AD9A]"
+            >
+              {t.hero.subheadline}
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={introFinished ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+              transition={{ duration: 0.65, delay: 0.38, ease: URUK_EASE }}
+              className="flex flex-wrap items-center gap-3.5 pt-2"
+            >
+              <a
+                href="#live-catalog"
+                className="group inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#B78F3A] via-[#CAA553] to-[#DBB96B] text-[#121110] font-bold text-sm rounded-[4px] transition-transform duration-200 hover:-translate-y-0.5 whitespace-nowrap"
+              >
+                <span>{t.hero.secondaryCta}</span>
+                <ArrowIcon
+                  className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                    lang === 'ar'
+                      ? 'group-hover:-translate-x-1'
+                      : 'group-hover:translate-x-1'
+                  }`}
+                  aria-hidden="true"
+                />
+              </a>
+
+              <button
+                type="button"
+                onClick={onOpenAppModal}
+                className="inline-flex items-center gap-2 px-5 py-3.5 bg-transparent hover:bg-[#1E1914] border border-[#C5A059]/45 hover:border-[#DBB96B] text-[#F5EFE4] font-semibold text-sm rounded-[4px] transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap cursor-pointer"
+              >
+                {t.hero.primaryCta}
+              </button>
+            </motion.div>
+          </motion.div>
+
+          {/* Dominant Studio Visual with Zoom-Reveal & Scroll Parallax */}
+          <div className="lg:col-span-7 flex">
+            <motion.div
+              initial={{ opacity: 0, scale: 1.06 }}
+              animate={introFinished ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 1.06 }}
+              transition={{ duration: 1.0, delay: 0.08, ease: URUK_EASE }}
+              className="relative w-full min-h-[380px] lg:min-h-[540px] rounded-md overflow-hidden border border-[#C5A059]/25 bg-[#1E1914]"
+            >
+              <motion.div
+                style={{ y: imageY, scale: imageScale }}
+                className="w-full h-full will-change-transform"
+              >
+                <ResilientImage
+                  src={siteConfig.images.heroShowcase}
+                  alt={t.hero.visualCaptionTitle}
+                  className="w-full h-full object-cover"
+                  fallbackTitle="URUK"
+                />
+              </motion.div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#121110]/85 via-[#121110]/10 to-transparent pointer-events-none" />
+              <div className="absolute bottom-0 inset-x-0 p-6 sm:p-8 flex items-end justify-between gap-4">
+                <div>
+                  <p className="font-inscribed text-xs sm:text-sm tracking-[0.2em] text-[#DBB96B]">
+                    {t.hero.visualCaptionTitle}
+                  </p>
+                  <p className="text-sm sm:text-base font-medium text-[#F5EFE4]/90 mt-1">
+                    {t.hero.visualCaptionSubtitle}
+                  </p>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </div>
       </div>
 
-      {/* Bottom Trust Strip & Scroll Cue */}
-      <div className="relative z-10 border-t border-[#C5A059]/20 bg-[#121110]/85 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-[#F5F0E6]/80">
-            {t.hero.trustItems.map((item, idx) => (
-              <span key={item} className="inline-flex items-center gap-4">
-                <span>{item}</span>
-                {idx < t.hero.trustItems.length - 1 && (
-                  <span className="text-[#C5A059]/60" aria-hidden="true">
-                    ·
-                  </span>
-                )}
-              </span>
+      {/* Warm Ivory Metrics Strip with Staggered Reveal */}
+      <div className="bg-[#F5EFE4] text-[#1C1712] border-y border-[#1C1712]/12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3">
+            {t.hero.metrics.map((metric, idx) => (
+              <Reveal
+                key={metric.label}
+                delay={idx * 0.08}
+                y={18}
+                className={`flex items-baseline justify-center gap-3 py-3 sm:py-1 ${
+                  idx < t.hero.metrics.length - 1
+                    ? 'border-b sm:border-b-0 sm:border-e border-[#1C1712]/14'
+                    : ''
+                } sm:px-6`}
+              >
+                <span className="font-display-en text-4xl sm:text-5xl font-bold text-[#1C1712] tabular-nums">
+                  {metric.value}
+                </span>
+                <span className="text-xs sm:text-sm font-semibold text-[#5A4E3F]">
+                  {metric.label}
+                </span>
+              </Reveal>
             ))}
           </div>
-
-          <a
-            href="#story"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-[#C5A059] hover:text-[#D4AF37] transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
-          >
-            <span>{t.hero.scrollCue}</span>
-            <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
-          </a>
         </div>
       </div>
     </section>

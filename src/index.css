@@ -3,41 +3,44 @@
 @layer base {
   :root {
     --uruk-bg: #121110;
-    --uruk-surface: #1F1D1A;
-    --uruk-elevated: #26231F;
+    --uruk-surface: #1E1914;
+    --uruk-elevated: #26211B;
     --uruk-gold: #C5A059;
-    --uruk-gold-bright: #D4AF37;
-    --uruk-parchment: #F5F0E6;
-    --uruk-ink: #1A1816;
+    --uruk-gold-bright: #DBB96B;
+    --uruk-parchment: #F5EFE4;
+    --uruk-ink: #1C1712;
+    --uruk-muted: #B9AD9A;
   }
 
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
+    background-color: var(--uruk-bg);
   }
 
   body {
     background-color: var(--uruk-bg);
     color: var(--uruk-parchment);
-    font-family: "Cairo", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    font-family: "IBM Plex Sans Arabic", "Manrope", system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
   }
 
   html[lang="en"] body {
-    font-family: "Plus Jakarta Sans", "Cairo", system-ui, -apple-system, sans-serif;
+    font-family: "Manrope", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
   }
 }
 
 .font-display-en {
-  font-family: "Cormorant Garamond", "Cinzel", Georgia, serif;
+  font-family: "Cinzel", Georgia, serif;
 }
 
 .font-inscribed {
-  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-family: "Cinzel", Georgia, serif;
 }
 
 .font-arabic {
-  font-family: "Cairo", system-ui, sans-serif;
+  font-family: "Reem Kufi", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  letter-spacing: 0;
 }
 
 .text-balance {
@@ -56,13 +59,106 @@
   background-size: 64px 64px;
 }
 
+/* Sliding gold underline for clean single-line nav links */
+.uruk-nav-link {
+  position: relative;
+}
+.uruk-nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  background-image: linear-gradient(90deg, #B78F3A, #DBB96B);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.uruk-nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Welcome Intro Splash Animations (Compositor-only: transform & opacity) */
+@keyframes urukLogoReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes urukGreetingFade {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes urukProgressFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes urukZigguratFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.intro-ziggurat {
+  animation: urukZigguratFade 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.intro-logo {
+  animation: urukLogoReveal 750ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+}
+
+.intro-greeting {
+  animation: urukGreetingFade 650ms cubic-bezier(0.16, 1, 0.3, 1) 550ms both;
+}
+
+.intro-progress-bar {
+  transform-origin: left center;
+  animation: urukProgressFill 1850ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+html[dir="rtl"] .intro-progress-bar {
+  transform-origin: right center;
+}
+
+/* Hero settling entrance after curtain lifts */
+@keyframes urukHeroSettle {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-settle {
+  animation: urukHeroSettle 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 }

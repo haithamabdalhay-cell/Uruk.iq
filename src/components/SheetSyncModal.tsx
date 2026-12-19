@@ -1,16 +1,8 @@
-import { FormEvent, useEffect, useState } from 'react';
-import {
-  CheckCircle2,
-  Download,
-  FileSpreadsheet,
-  RefreshCw,
-  RotateCcw,
-  X,
-} from 'lucide-react';
+import { FormEvent, useState } from 'react';
+import { CheckCircle2, Download, RefreshCw, RotateCcw, X } from 'lucide-react';
 import { TranslationContent } from '../i18n/translations';
 import {
   buildPriceFreeSheetCsv,
-  CatalogProduct,
   clearStoredSheetState,
   fetchGoogleSheetCatalog,
   getDefaultCatalogProducts,
@@ -34,48 +26,23 @@ export function SheetSyncModal({
   onSyncComplete,
 }: SheetSyncModalProps) {
   const [urlInput, setUrlInput] = useState(sheetState.sheetUrl);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    setUrlInput(sheetState.sheetUrl);
-  }, [sheetState.sheetUrl, isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+  const [success, setSuccess] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const modalCopy = t.b2b.sheetModal;
-
-  const mapErrorMessage = (err: unknown): string => {
-    const msg = err instanceof Error ? err.message : '';
-    if (msg === 'EMPTY_URL') return modalCopy.errors.emptyUrl;
-    if (msg === 'SHEET_NOT_PUBLIC') return modalCopy.errors.notPublic;
-    if (msg === 'NO_PRODUCTS_FOUND') return modalCopy.errors.noProducts;
-    return modalCopy.errors.fetchFailed;
-  };
-
-  const handleSync = async (e: FormEvent) => {
+  const handleSaveSync = async (e: FormEvent) => {
     e.preventDefault();
     const trimmed = urlInput.trim();
     if (!trimmed) {
-      setError(modalCopy.errors.emptyUrl);
-      setSuccessMsg(null);
+      setError(t.sheetModal.errors.emptyUrl);
       return;
     }
 
-    setIsLoading(true);
     setError(null);
-    setSuccessMsg(null);
-
+    setSuccess(null);
+    setIsSyncing(true);
     try {
       const products = await fetchGoogleSheetCatalog(trimmed);
       const syncedAt = saveStoredSheetState(trimmed, products);
@@ -85,168 +52,146 @@ export function SheetSyncModal({
         source: 'google_sheet',
         products,
       });
-      setSuccessMsg(modalCopy.savedSuccess);
+      setSuccess(`${t.sheetModal.successMessage} (${products.length})`);
     } catch (err) {
-      setError(mapErrorMessage(err));
+      const msg = err instanceof Error ? err.message : '';
+      if (msg === 'SHEET_NOT_PUBLIC') {
+        setError(t.sheetModal.errors.notPublic);
+      } else if (msg === 'NO_PRODUCTS_FOUND') {
+        setError(t.sheetModal.errors.noProducts);
+      } else {
+        setError(t.sheetModal.errors.fetchFailed);
+      }
     } finally {
-      setIsLoading(false);
+      setIsSyncing(false);
     }
   };
 
-  const handleReset = () => {
+  const handleDownloadCsv = () => {
+    const csv = buildPriceFreeSheetCsv(sheetState.products);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'uruk-catalog-no-prices.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleResetDefault = () => {
     clearStoredSheetState();
-    const defaults = getDefaultCatalogProducts();
     setUrlInput('');
     setError(null);
-    setSuccessMsg(null);
+    setSuccess(null);
     onSyncComplete({
       sheetUrl: '',
       lastSyncedAt: null,
       source: 'default',
-      products: defaults,
+      products: getDefaultCatalogProducts(),
     });
   };
 
-  const handleDownloadCsv = () => {
-    const csvContent = buildPriceFreeSheetCsv(sheetState.products);
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = 'uruk_products_availability_sheet.csv';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(blobUrl);
-  };
-
-  const availableCount = sheetState.products.filter((p: CatalogProduct) => p.available).length;
-  const unavailableCount = sheetState.products.length - availableCount;
-
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#121110]/85 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="sheet-sync-modal-title"
-      onClick={onClose}
     >
-      <div
-        className="w-full max-w-xl bg-[#1A1816] text-[#F5F0E6] border border-[#C5A059]/35 rounded-lg overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="px-6 py-5 bg-[#121110] border-b border-[#C5A059]/20 flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <FileSpreadsheet className="w-5 h-5 text-[#C5A059] shrink-0 mt-1" aria-hidden="true" />
-            <div>
-              <h2 id="sheet-sync-modal-title" className="text-lg font-bold text-[#F5F0E6]">
-                {modalCopy.title}
-              </h2>
-              <p className="text-xs text-[#F5F0E6]/70 mt-1 leading-relaxed">{modalCopy.subtitle}</p>
-            </div>
+      <div className="w-full max-w-lg bg-[#1F1D1A] border border-[#C5A059]/35 rounded-xl p-6 sm:p-8 shadow-2xl space-y-5">
+        <div className="flex items-start justify-between gap-4 border-b border-[#C5A059]/15 pb-4">
+          <div>
+            <h3 id="sheet-sync-modal-title" className="text-xl font-bold text-[#F5F0E6]">
+              {t.sheetModal.title}
+            </h3>
+            <p className="text-xs text-[#F5F0E6]/70 mt-1 leading-relaxed">
+              {t.sheetModal.subtitle}
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label={modalCopy.closeBtn}
-            className="p-1.5 text-[#F5F0E6]/65 hover:text-[#F5F0E6] rounded transition-colors cursor-pointer"
+            aria-label={t.sheetModal.closeLabel}
+            className="p-2 text-[#F5F0E6]/70 hover:text-[#F5F0E6] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 space-y-5 overflow-y-auto">
-          {/* Active Source Summary */}
-          <div className="p-4 bg-[#121110] border border-[#C5A059]/20 rounded-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
-            <span className="font-semibold text-[#C5A059]">
-              {sheetState.source === 'google_sheet'
-                ? modalCopy.sourceGoogle
-                : modalCopy.sourceDefault}
-            </span>
-            <span className="text-[#F5F0E6]/75 tabular-nums">
-              {t.b2b.catalog.totalLabel}: {sheetState.products.length} ·{' '}
-              {t.b2b.catalog.inStockCountLabel}: {availableCount} ·{' '}
-              {t.b2b.catalog.outOfStockCountLabel}: {unavailableCount}
-            </span>
+        <p className="text-xs font-semibold text-[#C5A059]">
+          {sheetState.source === 'google_sheet'
+            ? t.sheetModal.currentSourceGoogle
+            : t.sheetModal.currentSourceDefault}
+        </p>
+
+        <form onSubmit={(e) => void handleSaveSync(e)} className="space-y-4">
+          <div>
+            <label htmlFor="sheet-url-input" className="block text-xs font-semibold text-[#C5A059] mb-1.5">
+              {t.sheetModal.urlLabel}
+            </label>
+            <input
+              id="sheet-url-input"
+              type="url"
+              dir="ltr"
+              value={urlInput}
+              onChange={(e) => setUrlInput(e.target.value)}
+              placeholder={t.sheetModal.urlPlaceholder}
+              className="w-full px-3.5 py-2.5 bg-[#121110] border border-[#C5A059]/25 focus:border-[#C5A059] focus:outline-none rounded-md text-xs sm:text-sm text-[#F5F0E6] placeholder:text-[#F5F0E6]/35"
+            />
           </div>
 
-          {/* 3-Step Guide */}
-          <ol className="space-y-2 text-xs text-[#F5F0E6]/80 bg-[#121110]/60 border border-[#C5A059]/15 rounded-md p-4">
-            {modalCopy.steps.map((step, idx) => (
-              <li key={step} className="flex items-start gap-2.5 leading-relaxed">
-                <span className="font-inscribed text-[#C5A059] font-bold shrink-0 tabular-nums">
-                  {idx + 1}.
-                </span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
-
-          <form onSubmit={handleSync} className="space-y-4">
-            <div>
-              <label
-                htmlFor="google-sheet-url-input"
-                className="block text-xs font-semibold text-[#C5A059] mb-1.5"
-              >
-                {modalCopy.urlLabel}
-              </label>
-              <input
-                id="google-sheet-url-input"
-                type="url"
-                dir="ltr"
-                value={urlInput}
-                onChange={(e) => setUrlInput(e.target.value)}
-                placeholder={modalCopy.urlPlaceholder}
-                className="w-full px-3.5 py-2.5 bg-[#121110] border border-[#C5A059]/25 focus:border-[#C5A059] focus:outline-none rounded-md text-sm text-[#F5F0E6] placeholder:text-[#F5F0E6]/35"
-              />
-            </div>
-
-            {error && (
-              <p
-                role="alert"
-                className="text-xs font-medium text-amber-300 bg-amber-950/50 border border-amber-500/40 rounded px-3 py-2"
-              >
-                {error}
-              </p>
-            )}
-
-            {successMsg && (
-              <div className="flex items-center gap-2 text-xs font-medium text-emerald-300 bg-emerald-950/40 border border-emerald-500/35 rounded px-3 py-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{successMsg}</span>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#C5A059] hover:bg-[#D4AF37] disabled:opacity-60 text-[#121110] font-bold text-sm rounded-md transition-colors cursor-pointer"
-            >
-              <RefreshCw className={`w-4 h-4 shrink-0 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
-              <span>{isLoading ? t.b2b.catalog.syncingLabel : modalCopy.saveSyncBtn}</span>
-            </button>
-          </form>
-
-          {/* Secondary Utility Actions */}
-          <div className="pt-4 border-t border-[#C5A059]/15 flex flex-col sm:flex-row gap-3">
-            <button
-              type="button"
-              onClick={handleDownloadCsv}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#121110] hover:bg-[#24211D] border border-[#C5A059]/30 text-xs font-semibold text-[#F5F0E6] rounded-md transition-colors cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
-              <span>{modalCopy.downloadCsvBtn}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-[#F5F0E6]/20 hover:border-[#C5A059]/50 text-xs font-medium text-[#F5F0E6]/80 rounded-md transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{modalCopy.resetDefaultBtn}</span>
-            </button>
+          <div className="p-4 bg-[#121110] border border-[#C5A059]/15 rounded-md space-y-2">
+            <p className="text-xs font-bold text-[#C5A059]">{t.sheetModal.helpTitle}</p>
+            <ul className="space-y-1 text-xs text-[#F5F0E6]/70 leading-relaxed">
+              {t.sheetModal.helpSteps.map((step) => (
+                <li key={step}>· {step}</li>
+              ))}
+            </ul>
           </div>
+
+          {error && (
+            <p role="alert" className="text-xs font-medium text-amber-300 bg-amber-950/50 border border-amber-500/40 rounded px-3 py-2">
+              {error}
+            </p>
+          )}
+
+          {success && (
+            <p className="inline-flex items-center gap-2 text-xs font-semibold text-[#C5A059]">
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{success}</span>
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={isSyncing}
+            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#C5A059] hover:bg-[#D4AF37] text-[#121110] font-bold text-sm rounded-md disabled:opacity-60 cursor-pointer"
+          >
+            <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <span>{isSyncing ? t.sheetModal.syncingBtn : t.sheetModal.saveSyncBtn}</span>
+          </button>
+        </form>
+
+        <div className="pt-3 border-t border-[#C5A059]/15 flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={handleDownloadCsv}
+            className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#C5A059]/30 hover:border-[#C5A059] rounded-md text-xs font-semibold text-[#F5F0E6] cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-[#C5A059]" aria-hidden="true" />
+            <span>{t.sheetModal.downloadCsvBtn}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleResetDefault}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#F5F0E6]/70 hover:text-[#F5F0E6] cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{t.sheetModal.resetDefaultBtn}</span>
+          </button>
         </div>
       </div>
     </div>

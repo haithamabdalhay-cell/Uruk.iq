@@ -1,23 +1,24 @@
 import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
-  Droplets,
-  CupSoda,
-  Wine,
-  Leaf,
-  ArrowLeft,
-  ArrowRight,
   Check,
-  Search,
-  FileSpreadsheet,
+  Coffee,
+  Droplets,
+  Leaf,
   RefreshCw,
-  CheckCircle2,
-  Ban,
+  Search,
+  Settings2,
+  Sparkles,
 } from 'lucide-react';
-import { B2BCategoryKey, Language, TranslationContent } from '../i18n/translations';
+import {
+  B2BCategoryKey,
+  Language,
+  TranslationContent,
+} from '../i18n/translations';
 import { siteConfig } from '../config/siteConfig';
-import { ResilientImage } from './ResilientImage';
-import { CuneiformDivider } from './UrukBrandMark';
 import { SheetSyncState } from '../utils/sheetCatalog';
+import { ResilientImage } from './ResilientImage';
+import { Reveal, ScrollParallaxFrame, URUK_EASE } from './MotionPrimitives';
 
 interface B2BSolutionsProps {
   lang: Language;
@@ -31,12 +32,12 @@ interface B2BSolutionsProps {
 
 const categoryIcons: Record<B2BCategoryKey, typeof Droplets> = {
   syrups: Droplets,
-  iced_tea: CupSoda,
-  il_doge: Wine,
-  chai_matcha: Leaf,
+  iced_tea: Leaf,
+  il_doge: Sparkles,
+  chai_matcha: Coffee,
 };
 
-type AvailabilityFilter = 'all' | 'available' | 'unavailable';
+type StatusFilter = 'all' | 'available' | 'unavailable';
 
 export function B2BSolutions({
   lang,
@@ -49,516 +50,380 @@ export function B2BSolutions({
 }: B2BSolutionsProps) {
   const [activeCategory, setActiveCategory] = useState<B2BCategoryKey>('syrups');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSheetCat, setSelectedSheetCat] = useState<string>('ALL');
-  const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>('all');
-  const [showAllItems, setShowAllItems] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [sheetCategoryFilter, setSheetCategoryFilter] = useState<string>('all');
 
-  const activePillar =
-    t.b2b.pillars.find((p) => p.key === activeCategory) ?? t.b2b.pillars[0];
-  const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const currentCategory =
+    t.b2b.categories.find((cat) => cat.key === activeCategory) ?? t.b2b.categories[0];
 
-  // Dynamic sheet categories from parsed products
   const sheetCategories = useMemo(() => {
-    const cats = Array.from(new Set(sheetState.products.map((p) => p.sheetCategory)));
-    return cats;
+    const unique = new Set<string>();
+    for (const p of sheetState.products) {
+      if (p.sheetCategory) unique.add(p.sheetCategory);
+    }
+    return Array.from(unique);
   }, [sheetState.products]);
 
-  const counts = useMemo(() => {
-    const total = sheetState.products.length;
-    const available = sheetState.products.filter((p) => p.available).length;
-    return {
-      total,
-      available,
-      unavailable: total - available,
-    };
-  }, [sheetState.products]);
+  const availableCount = useMemo(
+    () => sheetState.products.filter((p) => p.available).length,
+    [sheetState.products]
+  );
+  const unavailableCount = sheetState.products.length - availableCount;
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return sheetState.products
-      .filter((item) => {
-        if (selectedSheetCat !== 'ALL' && item.sheetCategory !== selectedSheetCat) {
-          return false;
-        }
-        if (availabilityFilter === 'available' && !item.available) {
-          return false;
-        }
-        if (availabilityFilter === 'unavailable' && item.available) {
-          return false;
-        }
-        if (q) {
-          return (
-            item.name.toLowerCase().includes(q) ||
-            item.sheetCategory.toLowerCase().includes(q)
-          );
-        }
-        return true;
-      })
-      .sort((a, b) => Number(b.available) - Number(a.available));
-  }, [sheetState.products, selectedSheetCat, availabilityFilter, searchQuery]);
-
-  const isFiltering =
-    searchQuery.trim().length > 0 ||
-    selectedSheetCat !== 'ALL' ||
-    availabilityFilter !== 'all';
-
-  const displayedProducts =
-    showAllItems || isFiltering ? filteredProducts : filteredProducts.slice(0, 12);
+    return sheetState.products.filter((product) => {
+      if (statusFilter === 'available' && !product.available) return false;
+      if (statusFilter === 'unavailable' && product.available) return false;
+      if (sheetCategoryFilter !== 'all' && product.sheetCategory !== sheetCategoryFilter) {
+        return false;
+      }
+      if (q) {
+        const hay = `${product.name} ${product.sheetCategory}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [sheetState.products, searchQuery, statusFilter, sheetCategoryFilter]);
 
   return (
-    <section id="b2b" className="bg-[#121110] text-[#F5F0E6] py-20 lg:py-28">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="max-w-3xl mb-12">
-          <p className="text-xs font-semibold tracking-[0.16em] text-[#C5A059] mb-3">
-            {t.b2b.kicker}
-          </p>
-          <h2
-            className={`text-balance text-3xl sm:text-4xl lg:text-[2.65rem] font-bold leading-tight mb-5 ${
-              lang === 'en' ? 'font-display-en' : 'font-arabic'
-            }`}
-          >
-            {t.b2b.headline}
-          </h2>
-          <p className="text-base sm:text-lg text-[#F5F0E6]/78 leading-relaxed">
-            {t.b2b.subheadline}
-          </p>
-        </div>
+    <section
+      id="b2b"
+      className="bg-[#F5EFE4] text-[#1C1712] py-20 lg:py-28 border-b border-[#1C1712]/12 overflow-hidden"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+        {/* Global Partners Portfolio Band — Quiet Luxury Wordmarks */}
+        <div id="brands" className="space-y-10 scroll-mt-24">
+          <Reveal className="text-center max-w-xl mx-auto space-y-2">
+            <p className="text-xs font-bold tracking-[0.18em] text-[#8E6D32]">
+              {t.partners.kicker}
+            </p>
+            <h2
+              className={`text-balance text-3xl sm:text-4xl lg:text-[2.95rem] font-bold leading-tight text-[#1C1712] ${
+                lang === 'en' ? 'font-display-en' : 'font-arabic'
+              }`}
+            >
+              {t.partners.headline}
+            </h2>
+            <p className="text-sm text-[#5A4E3F]">{t.partners.subheadline}</p>
+          </Reveal>
 
-        {/* Reliability Strip */}
-        <div className="grid grid-cols-1 md:grid-cols-3 border-y border-[#C5A059]/20 divide-y md:divide-y-0 md:divide-x md:rtl:divide-x-reverse divide-[#C5A059]/20 mb-14">
-          {t.b2b.reliabilityItems.map((item) => (
-            <div key={item.title} className="py-5 md:px-6 first:md:ps-0 last:md:pe-0">
-              <h3 className="text-sm font-bold text-[#C5A059] mb-1">{item.title}</h3>
-              <p className="text-sm text-[#F5F0E6]/75 leading-relaxed">{item.detail}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Asymmetric Split: Visual Showcase + 4 Interactive Solution Pillars */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch mb-14">
-          <div className="lg:col-span-5 flex flex-col justify-between border border-[#C5A059]/20 bg-[#1F1D1A] rounded-lg overflow-hidden">
-            <div className="aspect-[4/3] lg:aspect-auto lg:flex-1 overflow-hidden">
-              <ResilientImage
-                src={siteConfig.images.b2bSolutions}
-                alt={
-                  lang === 'ar'
-                    ? 'بار مشروبات أوروك بالسيروبات والآيس تي والشاي المتبل والماتشا'
-                    : 'URUK modern café bar showcasing syrups, iced teas, spiced chai and matcha'
-                }
-                className="w-full h-full object-cover"
-                fallbackLabel="URUK BEVERAGE BAR"
-              />
-            </div>
-            <div className="p-6 border-t border-[#C5A059]/20 bg-[#1A1816]">
-              <p className="text-sm text-[#F5F0E6]/85 leading-relaxed mb-4">
-                {t.b2b.noPriceNote}
-              </p>
-              <button
-                type="button"
-                onClick={onOpenAppModal}
-                className="inline-flex items-center gap-2 text-xs font-bold text-[#C5A059] hover:text-[#D4AF37] transition-colors cursor-pointer"
-              >
-                <span>{t.b2b.appExclusiveLabel}</span>
-                <ArrowIcon className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {t.partners.items.map((partner, idx) => (
+              <Reveal key={partner.name} delay={idx * 0.08} y={24}>
+                <motion.div
+                  whileHover={{ y: -4 }}
+                  transition={{ duration: 0.22, ease: URUK_EASE }}
+                  className="px-6 py-8 bg-white/60 border border-[#1C1712]/18 hover:border-[#8E6D32] rounded-[4px] text-center space-y-1.5 transition-colors"
+                >
+                  <p
+                    dir="ltr"
+                    className="font-display-en text-2xl sm:text-3xl font-bold tracking-[0.06em] text-[#1C1712]"
+                  >
+                    {partner.name}
+                  </p>
+                  <p dir="ltr" className="italic text-xs text-[#8E6D32]">
+                    {partner.origin}
+                  </p>
+                  <p className="text-xs text-[#5A4E3F] pt-1">{partner.specialty}</p>
+                </motion.div>
+              </Reveal>
+            ))}
           </div>
+        </div>
 
-          {/* 4 Solution Pillar Cards */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {t.b2b.pillars.map((pillar) => {
-              const Icon = categoryIcons[pillar.key];
-              const isSelected = pillar.key === activeCategory;
+        {/* Interactive 4-Pillar Beverage Showcase with Sliding layoutId Tabs */}
+        <div className="space-y-8 pt-12 border-t border-[#1C1712]/12">
+          <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-2">
+              <p className="text-xs font-bold tracking-[0.18em] text-[#8E6D32]">
+                {t.b2b.kicker}
+              </p>
+              <h3
+                className={`text-balance text-2xl sm:text-4xl font-bold text-[#1C1712] ${
+                  lang === 'en' ? 'font-display-en' : 'font-arabic'
+                }`}
+              >
+                {t.b2b.headline}
+              </h3>
+            </div>
+            <p className="text-xs font-semibold text-[#8E6D32]">{t.b2b.noPriceNotice}</p>
+          </Reveal>
+
+          {/* Animated Sliding Tab Bar */}
+          <div className="flex flex-wrap gap-2" role="tablist">
+            {t.b2b.categories.map((cat) => {
+              const Icon = categoryIcons[cat.key];
+              const isActive = activeCategory === cat.key;
               return (
                 <button
-                  key={pillar.key}
+                  key={cat.key}
                   type="button"
-                  onClick={() => setActiveCategory(pillar.key)}
-                  aria-pressed={isSelected}
-                  className={`text-start p-6 rounded-lg border transition-colors duration-150 flex flex-col justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059] ${
-                    isSelected
-                      ? 'bg-[#24211D] border-[#C5A059]'
-                      : 'bg-[#1F1D1A] border-[#C5A059]/20 hover:border-[#C5A059]/50'
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveCategory(cat.key)}
+                  className={`relative inline-flex items-center gap-2 px-4 py-2.5 rounded-[4px] text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer border transition-colors ${
+                    isActive
+                      ? 'text-[#F5EFE4] border-[#1C1712]'
+                      : 'bg-white/55 text-[#1C1712]/80 border-[#1C1712]/18 hover:border-[#8E6D32] hover:text-[#1C1712]'
                   }`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-3 mb-4">
-                      <span className="font-inscribed text-xs tracking-[0.18em] text-[#C5A059] tabular-nums">
-                        {pillar.number}
-                      </span>
-                      <Icon
-                        className={`w-5 h-5 ${
-                          isSelected ? 'text-[#C5A059]' : 'text-[#F5F0E6]/60'
-                        }`}
-                        strokeWidth={1.6}
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <h3 className="text-lg font-bold text-[#F5F0E6] mb-1.5">{pillar.title}</h3>
-                    <p className="text-xs text-[#C5A059]/90 mb-3">{pillar.subtitle}</p>
-                    <p className="text-sm text-[#F5F0E6]/75 leading-relaxed mb-4">
-                      {pillar.description}
-                    </p>
-                  </div>
-
-                  <ul className="space-y-1.5 pt-3 border-t border-[#C5A059]/15 text-xs text-[#F5F0E6]/75">
-                    {pillar.highlights.map((h) => (
-                      <li key={h} className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
-                        <span>{h}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  {isActive && (
+                    <motion.span
+                      layoutId="b2b-active-tab-pill"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 bg-[#1C1712] rounded-[3px] -z-0"
+                    />
+                  )}
+                  <Icon className="w-4 h-4 shrink-0 relative z-10" aria-hidden="true" />
+                  <span className="relative z-10">{cat.label}</span>
                 </button>
               );
             })}
           </div>
-        </div>
 
-        {/* Full Sheet-Connected Product Catalog (NO Prices — Available vs Unavailable Clearly Distinguished) */}
-        <div
-          id="uruk-catalog"
-          className="bg-[#1A1816] border border-[#C5A059]/25 rounded-lg p-6 sm:p-8 mb-16 space-y-6"
-        >
-          {/* Catalog Header & Google Sheet Sync Bar */}
-          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5 pb-6 border-b border-[#C5A059]/15">
-            <div className="max-w-2xl">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#C5A059] font-semibold mb-2 tabular-nums">
-                <span>
-                  {t.b2b.catalog.totalLabel}: {counts.total}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {t.b2b.catalog.inStockCountLabel}: {counts.available}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="text-[#F5F0E6]/60">
-                  {t.b2b.catalog.outOfStockCountLabel}: {counts.unavailable}
-                </span>
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-[#F5F0E6] mb-2">
-                {t.b2b.catalog.title}
-              </h3>
-              <p className="text-sm text-[#F5F0E6]/75 leading-relaxed">
-                {t.b2b.catalog.subtitle}
-              </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <div className="lg:col-span-6 p-6 sm:p-9 bg-white/70 border border-[#1C1712]/15 rounded-md flex flex-col justify-between min-h-[280px]">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${lang}-${currentCategory.key}`}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.32, ease: URUK_EASE }}
+                  className="space-y-5 flex-1 flex flex-col justify-between"
+                >
+                  <div className="space-y-3">
+                    <p className="text-xs font-bold text-[#8E6D32]">
+                      {currentCategory.label} · {currentCategory.originTag}
+                    </p>
+                    <h4 className="text-2xl sm:text-3xl font-bold text-[#1C1712]">
+                      {currentCategory.headline}
+                    </h4>
+                    <p className="text-sm sm:text-base text-[#5A4E3F]">
+                      {currentCategory.description}
+                    </p>
+
+                    <ul className="space-y-2 pt-3 border-t border-[#1C1712]/10">
+                      {currentCategory.highlights.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-2.5 text-sm text-[#1C1712]/85"
+                        >
+                          <Check
+                            className="w-4 h-4 text-[#8E6D32] shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="pt-5 border-t border-[#1C1712]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <p className="text-xs font-semibold text-[#5A4E3F]">
+                      {currentCategory.recommendedBrands.join(' · ')}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={onOpenAppModal}
+                      className="inline-flex items-center justify-center px-5 py-2.5 bg-[#1C1712] hover:bg-[#8E6D32] text-[#F5EFE4] font-bold text-xs rounded-[4px] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      {t.b2b.requestCatalogBtn}
+                    </button>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              {sheetState.sheetUrl && (
+            <div className="lg:col-span-6 flex">
+              <ScrollParallaxFrame
+                parallaxOffset={26}
+                zoomFrom={1.08}
+                zoomTo={1.0}
+                className="w-full min-h-[280px] rounded-md border border-[#1C1712]/15 bg-[#1E1914]"
+              >
+                <ResilientImage
+                  src={siteConfig.images.b2bSolutions}
+                  alt={currentCategory.headline}
+                  className="w-full h-full object-cover"
+                  fallbackTitle="URUK"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#121110]/80 via-transparent to-transparent pointer-events-none" />
+                <div className="absolute bottom-0 inset-x-0 p-6 pointer-events-none">
+                  <p className="text-xs font-semibold text-[#DBB96B]">{currentCategory.originTag}</p>
+                  <p className="text-base font-bold text-[#F5EFE4] mt-0.5">{currentCategory.label}</p>
+                </div>
+              </ScrollParallaxFrame>
+            </div>
+          </div>
+        </div>
+
+        {/* Live Connected Google Sheet Catalog Browser (Zero Prices) */}
+        <Reveal className="scroll-mt-24">
+          <div
+            id="live-catalog"
+            className="p-6 sm:p-8 bg-white/75 border border-[#1C1712]/18 rounded-md space-y-5 scroll-mt-24"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1C1712]/12 pb-4">
+              <div>
+                <p className="text-xs font-bold text-[#8E6D32]">
+                  {sheetState.source === 'google_sheet'
+                    ? t.b2b.sheetBrowser.sourceGoogle
+                    : t.b2b.sheetBrowser.sourceDefault}
+                </p>
+                <h3 className="text-xl sm:text-2xl font-bold text-[#1C1712]">
+                  {t.b2b.sheetBrowser.title}
+                </h3>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={onSyncNow}
                   disabled={isSyncingSheet}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#121110] hover:bg-[#24211D] border border-[#C5A059]/30 text-xs font-semibold text-[#F5F0E6] rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#F5EFE4] hover:bg-[#EAE1D0] border border-[#1C1712]/20 rounded-[4px] text-xs font-semibold text-[#1C1712] disabled:opacity-60 cursor-pointer transition-colors"
                 >
                   <RefreshCw
-                    className={`w-3.5 h-3.5 text-[#C5A059] ${isSyncingSheet ? 'animate-spin' : ''}`}
+                    className={`w-3.5 h-3.5 text-[#8E6D32] ${isSyncingSheet ? 'animate-spin' : ''}`}
                     aria-hidden="true"
                   />
                   <span>
-                    {isSyncingSheet ? t.b2b.catalog.syncingLabel : t.b2b.catalog.syncNowBtn}
+                    {isSyncingSheet
+                      ? t.b2b.sheetBrowser.syncingBtn
+                      : t.b2b.sheetBrowser.syncNowBtn}
                   </span>
                 </button>
-              )}
 
-              <button
-                type="button"
-                onClick={onOpenSheetModal}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#C5A059] hover:bg-[#D4AF37] text-[#121110] text-xs font-bold rounded-md transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{t.b2b.catalog.connectSheetBtn}</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Prompt bar inviting owner to store Google Sheet link if not connected yet */}
-          <div className="px-4 py-3 bg-[#121110] border border-[#C5A059]/20 rounded-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
-            <span className="text-[#F5F0E6]/80">
-              {sheetState.source === 'google_sheet'
-                ? t.b2b.catalog.sheetConnectedText
-                : t.b2b.catalog.sheetPromptText}
-            </span>
-            <button
-              type="button"
-              onClick={onOpenSheetModal}
-              className="text-[#C5A059] hover:text-[#D4AF37] font-bold underline underline-offset-4 whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
-            >
-              {t.b2b.catalog.connectSheetBtn}
-            </button>
-          </div>
-
-          {/* Search + Availability Filter Controls */}
-          <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-            <div className="relative flex-1 max-w-md">
-              <Search
-                className="w-4 h-4 text-[#C5A059]/70 absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t.b2b.catalog.searchPlaceholder}
-                className="w-full ps-10 pe-4 py-2.5 bg-[#121110] border border-[#C5A059]/25 focus:border-[#C5A059] focus:outline-none rounded-md text-sm text-[#F5F0E6] placeholder:text-[#F5F0E6]/40"
-              />
-            </div>
-
-            <div
-              role="group"
-              aria-label="Availability filter"
-              className="inline-flex items-center bg-[#121110] p-1 rounded-md border border-[#C5A059]/20 self-start"
-            >
-              {(
-                [
-                  { key: 'all', label: t.b2b.catalog.availabilityAll },
-                  { key: 'available', label: t.b2b.catalog.availabilityInStock },
-                  { key: 'unavailable', label: t.b2b.catalog.availabilityOutOfStock },
-                ] as const
-              ).map((tab) => (
                 <button
-                  key={tab.key}
                   type="button"
-                  onClick={() => setAvailabilityFilter(tab.key)}
-                  aria-pressed={availabilityFilter === tab.key}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    availabilityFilter === tab.key
-                      ? 'bg-[#C5A059] text-[#121110]'
-                      : 'text-[#F5F0E6]/75 hover:text-[#F5F0E6]'
-                  }`}
+                  onClick={onOpenSheetModal}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#1C1712] hover:bg-[#8E6D32] text-[#F5EFE4] rounded-[4px] text-xs font-bold cursor-pointer transition-colors"
                 >
-                  {tab.label}
+                  <Settings2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t.b2b.sheetBrowser.configureBtn}</span>
                 </button>
-              ))}
+              </div>
             </div>
-          </div>
 
-          {/* Sheet Category Filter Tabs */}
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSelectedSheetCat('ALL')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                selectedSheetCat === 'ALL'
-                  ? 'bg-[#C5A059] text-[#121110] border-[#C5A059]'
-                  : 'bg-[#121110] text-[#F5F0E6]/75 border-[#C5A059]/20 hover:border-[#C5A059]/50'
-              }`}
-            >
-              {t.b2b.catalog.allCategories}
-            </button>
-            {sheetCategories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedSheetCat(cat)}
-                className={`px-3 py-1.5 text-xs font-medium rounded border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  selectedSheetCat === cat
-                    ? 'bg-[#C5A059] text-[#121110] border-[#C5A059] font-semibold'
-                    : 'bg-[#121110] text-[#F5F0E6]/75 border-[#C5A059]/20 hover:border-[#C5A059]/50'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+            {/* Compact Counts & Search */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+              <div className="md:col-span-5 relative">
+                <Search
+                  className="w-4 h-4 text-[#8E6D32] absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t.b2b.sheetBrowser.searchPlaceholder}
+                  className="w-full ps-10 pe-4 py-2.5 bg-[#F5EFE4]/70 border border-[#1C1712]/20 focus:border-[#8E6D32] focus:outline-none rounded-[4px] text-xs sm:text-sm text-[#1C1712] placeholder:text-[#5A4E3F]/65"
+                />
+              </div>
 
-          {/* Products Grid — Available vs. Unavailable Visually Distinguished, ZERO Prices */}
-          {displayedProducts.length === 0 ? (
-            <div className="py-12 text-center border border-dashed border-[#C5A059]/25 rounded-md text-sm text-[#F5F0E6]/65">
-              {t.b2b.catalog.emptySearch}
+              <div className="md:col-span-3">
+                <select
+                  value={sheetCategoryFilter}
+                  onChange={(e) => setSheetCategoryFilter(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-[#F5EFE4]/70 border border-[#1C1712]/20 focus:border-[#8E6D32] focus:outline-none rounded-[4px] text-xs sm:text-sm text-[#1C1712]"
+                >
+                  <option value="all">{t.b2b.sheetBrowser.statusAll}</option>
+                  {sheetCategories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="md:col-span-4 grid grid-cols-3 gap-1 bg-[#EAE1D0]/70 p-1 rounded-[4px] border border-[#1C1712]/15">
+                {(['all', 'available', 'unavailable'] as StatusFilter[]).map((key) => {
+                  const count =
+                    key === 'all'
+                      ? sheetState.products.length
+                      : key === 'available'
+                        ? availableCount
+                        : unavailableCount;
+                  const label =
+                    key === 'all'
+                      ? `${t.b2b.sheetBrowser.statusAll} (${count})`
+                      : key === 'available'
+                        ? `${t.b2b.sheetBrowser.statusAvailable} (${count})`
+                        : `${t.b2b.sheetBrowser.statusUnavailable} (${count})`;
+                  const active = statusFilter === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setStatusFilter(key)}
+                      className={`py-1.5 px-1.5 text-[11px] font-semibold rounded-[3px] transition-colors truncate cursor-pointer tabular-nums ${
+                        active
+                          ? 'bg-[#1C1712] text-[#F5EFE4]'
+                          : 'text-[#5A4E3F] hover:text-[#1C1712]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {displayedProducts.map((product) => {
-                const isAvailable = product.available;
-                return (
-                  <article
+
+            {/* Minimalist Product Availability Grid (Zero Prices) */}
+            {filteredProducts.length === 0 ? (
+              <div className="p-8 text-center bg-[#F5EFE4]/50 border border-[#1C1712]/12 rounded-[4px] text-sm text-[#5A4E3F]">
+                {t.b2b.sheetBrowser.emptyState}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[480px] overflow-y-auto pe-1">
+                {filteredProducts.map((product) => (
+                  <motion.div
+                    layout
                     key={product.id}
-                    className={`p-5 rounded-md border flex flex-col justify-between gap-4 transition-colors ${
-                      isAvailable
-                        ? 'bg-[#121110] border-[#C5A059]/35'
-                        : 'bg-[#121110]/55 border-dashed border-[#F5F0E6]/15 opacity-60'
+                    initial={{ opacity: 0, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.25, ease: URUK_EASE }}
+                    whileHover={{ y: -2 }}
+                    className={`p-4 rounded-[4px] border flex flex-col justify-between gap-2.5 transition-colors ${
+                      product.available
+                        ? 'bg-white border-[#1C1712]/18 hover:border-[#8E6D32]'
+                        : 'bg-[#F5EFE4]/60 border-[#1C1712]/10 opacity-75'
                     }`}
                   >
                     <div>
-                      <div className="flex items-start justify-between gap-3 mb-2">
-                        <span className="text-[11px] font-medium text-[#C5A059]/85">
-                          {product.sheetCategory}
-                        </span>
-                        {isAvailable ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 whitespace-nowrap shrink-0">
-                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            <span>{t.b2b.catalog.availableBadge}</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F5F0E6]/55 whitespace-nowrap shrink-0">
-                            <Ban className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            <span>{t.b2b.catalog.unavailableBadge}</span>
-                          </span>
-                        )}
-                      </div>
-
-                      <h4
-                        className={`text-base font-bold leading-snug ${
-                          isAvailable ? 'text-[#F5F0E6]' : 'text-[#F5F0E6]/70 line-through decoration-[#F5F0E6]/35'
-                        }`}
-                      >
+                      <p className="text-[11px] font-medium text-[#5A4E3F]">
+                        {product.sheetCategory}
+                      </p>
+                      <h4 className="text-sm font-bold text-[#1C1712] leading-snug mt-0.5">
                         {product.name}
                       </h4>
                     </div>
 
-                    <div className="pt-3 border-t border-[#C5A059]/12 flex items-center justify-between gap-3 text-xs">
-                      <span className="text-[#F5F0E6]/65 tabular-nums">
-                        {product.variants
-                          .map((v) => {
-                            const unitLabel =
-                              v.unit.toLowerCase() === 'carton'
-                                ? t.b2b.catalog.unitCarton
-                                : t.b2b.catalog.unitPiece;
-                            return `${unitLabel} (${v.packQuantity})`;
-                          })
-                          .join(' · ')}
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#1C1712]/10 text-[11px]">
+                      <span className="text-[#5A4E3F] tabular-nums truncate">
+                        {product.variants.map((v) => `${v.unit} (${v.packQuantity})`).join(' · ')}
                       </span>
-
-                      {isAvailable ? (
-                        <button
-                          type="button"
-                          onClick={onOpenAppModal}
-                          className="font-bold text-[#C5A059] hover:text-[#D4AF37] whitespace-nowrap shrink-0 cursor-pointer"
-                        >
-                          {t.b2b.catalog.orderInAppShort}
-                        </button>
-                      ) : (
-                        <span className="text-[#F5F0E6]/45 whitespace-nowrap shrink-0">
-                          {t.b2b.catalog.unavailableBadge}
-                        </span>
-                      )}
+                      <span
+                        className={`font-bold whitespace-nowrap shrink-0 ${
+                          product.available ? 'text-[#8E6D32]' : 'text-[#7D7468]'
+                        }`}
+                      >
+                        {product.available
+                          ? t.b2b.sheetBrowser.availableBadge
+                          : t.b2b.sheetBrowser.unavailableBadge}
+                      </span>
                     </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Expand / Collapse All Products */}
-          {!isFiltering && filteredProducts.length > 12 && (
-            <div className="pt-2 flex justify-center">
-              <button
-                type="button"
-                onClick={() => setShowAllItems((prev) => !prev)}
-                className="px-6 py-2.5 border border-[#C5A059]/35 hover:border-[#C5A059] text-xs font-bold text-[#C5A059] hover:text-[#D4AF37] rounded-md transition-colors cursor-pointer"
-              >
-                {showAllItems
-                  ? t.b2b.catalog.showLessBtn
-                  : `${t.b2b.catalog.showMoreBtn} (${filteredProducts.length})`}
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Highlighted Pillar Featured Items (Curated Snapshot) */}
-        <div className="bg-[#1A1816] border border-[#C5A059]/20 rounded-lg p-6 sm:p-8 mb-16">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-[#C5A059]/15 mb-6">
-            <div>
-              <p className="text-xs font-semibold text-[#C5A059] mb-1">
-                {activePillar.number} · {activePillar.title}
-              </p>
-              <h3 className="text-xl sm:text-2xl font-bold text-[#F5F0E6]">
-                {t.b2b.featuredHeading}
-              </h3>
-            </div>
-
-            <div
-              role="tablist"
-              aria-label={t.b2b.featuredHeading}
-              className="flex flex-wrap items-center gap-1.5 bg-[#121110] p-1 rounded-md border border-[#C5A059]/20"
-            >
-              {t.b2b.pillars.map((pillar) => (
-                <button
-                  key={pillar.key}
-                  role="tab"
-                  type="button"
-                  aria-selected={pillar.key === activeCategory}
-                  onClick={() => setActiveCategory(pillar.key)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    pillar.key === activeCategory
-                      ? 'bg-[#C5A059] text-[#121110]'
-                      : 'text-[#F5F0E6]/75 hover:text-[#F5F0E6]'
-                  }`}
-                >
-                  {pillar.number}. {pillar.title.split(' ')[0]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {activePillar.featuredItems.map((item) => (
-              <div
-                key={item.name}
-                className="p-5 bg-[#121110] border border-[#C5A059]/15 rounded-md flex flex-col justify-between gap-3"
-              >
-                <div>
-                  <div className="flex items-baseline justify-between gap-3 mb-1.5">
-                    <h4 className="text-base font-bold text-[#F5F0E6]">{item.name}</h4>
-                    <span className="text-xs font-medium text-[#C5A059] whitespace-nowrap shrink-0">
-                      {item.brand}
-                    </span>
-                  </div>
-                  <p className="text-sm text-[#F5F0E6]/75 leading-relaxed">{item.detail}</p>
-                </div>
-
-                <div className="pt-3 border-t border-[#C5A059]/10 flex items-center justify-between gap-3 text-xs">
-                  <span className="text-[#F5F0E6]/60">{item.packHint}</span>
-                  <button
-                    type="button"
-                    onClick={onOpenAppModal}
-                    className="font-semibold text-[#C5A059] hover:text-[#D4AF37] whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    {t.b2b.appExclusiveLabel}
-                  </button>
-                </div>
+                  </motion.div>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
+            )}
 
-        {/* Authorized & Partner Brands Grid */}
-        <div className="mb-14">
-          <CuneiformDivider />
-          <p className="text-center text-xs font-semibold tracking-[0.16em] text-[#C5A059] mb-8">
-            {t.b2b.partnersHeading}
-          </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            {t.b2b.partnersList.map((brand) => (
-              <div
-                key={brand.name}
-                className="px-4 py-4 bg-[#1A1816] border border-[#C5A059]/18 hover:border-[#C5A059]/50 rounded-md text-center transition-colors"
-              >
-                <p className="font-inscribed text-sm font-semibold text-[#F5F0E6] mb-1">
-                  {brand.name}
-                </p>
-                <p className="text-[11px] text-[#C5A059]/75">{brand.origin}</p>
-              </div>
-            ))}
+            <p className="text-xs text-[#5A4E3F] pt-2 border-t border-[#1C1712]/10">
+              {t.b2b.sheetBrowser.orderNotice}
+            </p>
           </div>
-        </div>
-
-        {/* Bottom Funnel Banner */}
-        <div className="bg-[#1F1D1A] border border-[#C5A059]/35 rounded-lg p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <p className="text-base sm:text-lg font-medium text-[#F5F0E6] max-w-3xl leading-relaxed">
-            {t.b2b.bottomBannerText}
-          </p>
-          <a
-            href="#app"
-            className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-[#C5A059] hover:bg-[#D4AF37] text-[#121110] font-bold text-sm rounded-md transition-colors whitespace-nowrap shrink-0"
-          >
-            <span>{t.b2b.bottomBannerCta}</span>
-            <ArrowIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
-          </a>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

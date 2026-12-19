@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Check,
   Smartphone,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Language, TranslationContent } from '../i18n/translations';
 import { siteConfig } from '../config/siteConfig';
+import { Reveal, URUK_EASE } from './MotionPrimitives';
 
 interface AppShowcaseProps {
   lang: Language;
@@ -34,7 +36,7 @@ export function AppShowcase({ lang, t, onOpenAppModal }: AppShowcaseProps) {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="min-w-0 inline-flex items-center justify-between gap-2 px-4 py-3 bg-[#121110] hover:bg-[#24211D] border border-[#C5A059]/35 rounded-md text-sm font-semibold text-[#F5F0E6] transition-colors"
+          className="w-full min-w-0 overflow-hidden inline-flex items-center justify-between gap-2 px-4 py-3 bg-[#121110] hover:bg-[#24211D] border border-[#C5A059]/35 rounded-[4px] text-sm font-semibold text-[#F5F0E6] transition-colors"
         >
           <span className="inline-flex items-center gap-2 min-w-0">
             <IconComponent className="w-4 h-4 text-[#C5A059] shrink-0" aria-hidden="true" />
@@ -49,54 +51,61 @@ export function AppShowcase({ lang, t, onOpenAppModal }: AppShowcaseProps) {
       <button
         type="button"
         onClick={onOpenAppModal}
-        className="min-w-0 inline-flex items-center justify-between gap-2 px-4 py-3 bg-[#121110] hover:bg-[#24211D] border border-[#C5A059]/25 hover:border-[#C5A059]/55 rounded-md text-sm font-semibold text-[#F5F0E6] transition-colors cursor-pointer"
+        className="w-full min-w-0 overflow-hidden inline-flex items-center justify-between gap-3 px-4 py-3 bg-[#121110] hover:bg-[#24211D] border border-[#C5A059]/25 hover:border-[#C5A059]/55 rounded-[4px] text-sm font-semibold text-[#F5F0E6] transition-colors cursor-pointer"
       >
         <span className="inline-flex items-center gap-2 min-w-0">
           <IconComponent className="w-4 h-4 text-[#C5A059] shrink-0" aria-hidden="true" />
           <span className="truncate">{label}</span>
         </span>
-        <span className="text-[11px] font-semibold text-[#C5A059] whitespace-nowrap shrink-0">
+        <span className="text-[11px] font-semibold text-[#C5A059] shrink-0 max-w-[45%] truncate">
           {t.appShowcase.comingSoonBadge}
         </span>
       </button>
     );
   };
 
+  const tabItems: Array<{ key: MockupTab; label: string; Icon: typeof Package }> = [
+    { key: 'catalog', label: t.appShowcase.mockup.tabs.catalog, Icon: Package },
+    { key: 'reorder', label: t.appShowcase.mockup.tabs.reorder, Icon: RotateCcw },
+    { key: 'delivery', label: t.appShowcase.mockup.tabs.delivery, Icon: Truck },
+  ];
+
   return (
     <section
       id="app"
-      className="bg-[#1A1816] text-[#F5F0E6] py-20 lg:py-28 border-y border-[#C5A059]/20"
+      className="bg-[#1A1816] text-[#F5F0E6] py-20 lg:py-28 border-b border-[#C5A059]/20 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Narrative & Store Actions */}
-          <div className="lg:col-span-6 space-y-8">
-            <div>
-              <p className="text-xs font-semibold tracking-[0.16em] text-[#C5A059] mb-3">
+          {/* Minimal Narrative & Non-Clipping Store Buttons */}
+          <Reveal className="lg:col-span-6 space-y-7">
+            <div className="space-y-3">
+              <p className="text-xs font-semibold tracking-[0.18em] text-[#C5A059]">
                 {t.appShowcase.kicker}
               </p>
               <h2
-                className={`text-balance text-3xl sm:text-4xl lg:text-[2.65rem] font-bold leading-tight mb-5 ${
+                className={`text-balance text-3xl sm:text-4xl lg:text-[2.95rem] font-bold leading-tight ${
                   lang === 'en' ? 'font-display-en' : 'font-arabic'
                 }`}
               >
                 {t.appShowcase.headline}
               </h2>
-              <p className="text-base sm:text-lg text-[#F5F0E6]/78 leading-relaxed">
-                {t.appShowcase.subheadline}
-              </p>
+              <p className="text-base text-[#B9AD9A]">{t.appShowcase.subheadline}</p>
             </div>
 
-            <ul className="space-y-3.5 border-y border-[#C5A059]/20 py-6">
+            <ul className="space-y-2.5 border-y border-[#C5A059]/20 py-5">
               {t.appShowcase.benefits.map((benefit) => (
-                <li key={benefit} className="flex items-start gap-3 text-sm sm:text-base text-[#F5F0E6]/88">
-                  <Check className="w-4 h-4 text-[#C5A059] shrink-0 mt-1" aria-hidden="true" />
-                  <span className="leading-relaxed">{benefit}</span>
+                <li
+                  key={benefit}
+                  className="flex items-center gap-3 text-sm sm:text-base text-[#F5F0E6]/88"
+                >
+                  <Check className="w-4 h-4 text-[#C5A059] shrink-0" aria-hidden="true" />
+                  <span>{benefit}</span>
                 </li>
               ))}
             </ul>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {renderStoreButton(t.appShowcase.iosBtn, iosAppUrl, Smartphone)}
                 {renderStoreButton(t.appShowcase.androidBtn, androidAppUrl, Smartphone)}
@@ -106,20 +115,22 @@ export function AppShowcase({ lang, t, onOpenAppModal }: AppShowcaseProps) {
                 <button
                   type="button"
                   onClick={onOpenAppModal}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#C5A059] hover:bg-[#D4AF37] text-[#121110] font-bold text-sm rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F0E6]"
+                  className="w-full min-w-0 inline-flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-[#B78F3A] via-[#CAA553] to-[#DBB96B] hover:opacity-95 text-[#121110] font-bold text-sm rounded-[4px] transition-all duration-200 hover:-translate-y-0.5 text-center leading-tight cursor-pointer"
                 >
                   <span>{t.appShowcase.requestAccountBtn}</span>
                 </button>
               </div>
             </div>
-          </div>
+          </Reveal>
 
-          {/* Interactive Mobile Device Preview */}
-          <div className="lg:col-span-6 flex justify-center">
-            <div className="w-full max-w-md bg-[#121110] border border-[#C5A059]/35 rounded-2xl p-4 shadow-2xl">
-              {/* App Frame Inner */}
+          {/* Animated Mobile Device Preview with Shared-Element Tabs */}
+          <Reveal delay={0.12} y={32} className="lg:col-span-6 flex justify-center">
+            <motion.div
+              whileHover={{ y: -6 }}
+              transition={{ duration: 0.35, ease: URUK_EASE }}
+              className="w-full max-w-md bg-[#121110] border border-[#C5A059]/35 rounded-2xl p-4 shadow-2xl"
+            >
               <div className="bg-[#1A1816] border border-[#C5A059]/20 rounded-xl overflow-hidden">
-                {/* App Top Bar */}
                 <div className="px-5 py-4 bg-[#121110] border-b border-[#C5A059]/20 flex items-center justify-between gap-4">
                   <div>
                     <p className="font-inscribed text-sm font-semibold text-[#C5A059]">
@@ -132,120 +143,129 @@ export function AppShowcase({ lang, t, onOpenAppModal }: AppShowcaseProps) {
                   </span>
                 </div>
 
-                {/* App Navigation Segmented Control */}
-                <div className="p-3 bg-[#151311] border-b border-[#C5A059]/15 grid grid-cols-3 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('catalog')}
-                    className={`py-2 px-2 text-xs font-semibold rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                      activeTab === 'catalog'
-                        ? 'bg-[#C5A059] text-[#121110]'
-                        : 'text-[#F5F0E6]/70 hover:text-[#F5F0E6]'
-                    }`}
-                  >
-                    <Package className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>{t.appShowcase.mockup.tabs.catalog}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('reorder')}
-                    className={`py-2 px-2 text-xs font-semibold rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                      activeTab === 'reorder'
-                        ? 'bg-[#C5A059] text-[#121110]'
-                        : 'text-[#F5F0E6]/70 hover:text-[#F5F0E6]'
-                    }`}
-                  >
-                    <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>{t.appShowcase.mockup.tabs.reorder}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('delivery')}
-                    className={`py-2 px-2 text-xs font-semibold rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                      activeTab === 'delivery'
-                        ? 'bg-[#C5A059] text-[#121110]'
-                        : 'text-[#F5F0E6]/70 hover:text-[#F5F0E6]'
-                    }`}
-                  >
-                    <Truck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>{t.appShowcase.mockup.tabs.delivery}</span>
-                  </button>
+                {/* Sliding Tab Segmented Control */}
+                <div className="p-2.5 bg-[#151311] border-b border-[#C5A059]/15 grid grid-cols-3 gap-1">
+                  {tabItems.map(({ key, label, Icon }) => {
+                    const active = activeTab === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setActiveTab(key)}
+                        className={`relative py-2 px-2 text-xs font-semibold rounded-[4px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                          active ? 'text-[#121110]' : 'text-[#F5F0E6]/70 hover:text-[#F5F0E6]'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="app-mockup-active-tab"
+                            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                            className="absolute inset-0 bg-[#C5A059] rounded-[4px]"
+                          />
+                        )}
+                        <Icon className="w-3.5 h-3.5 shrink-0 relative z-10" aria-hidden="true" />
+                        <span className="relative z-10">{label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {/* Interactive App Screen Body */}
-                <div className="p-5 min-h-[290px] flex flex-col justify-between">
-                  {activeTab === 'catalog' && (
-                    <div className="space-y-3">
-                      {t.appShowcase.mockup.catalogItems.map((item) => (
-                        <div
-                          key={item.name}
-                          className="p-3.5 bg-[#121110] border border-[#C5A059]/15 rounded-md flex items-center justify-between gap-3"
-                        >
-                          <div>
-                            <p className="text-sm font-bold text-[#F5F0E6]">{item.name}</p>
-                            <p className="text-xs text-[#F5F0E6]/65 mt-0.5">
-                              {item.brand} · {item.unit}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={onOpenAppModal}
-                            className="text-xs font-semibold text-[#C5A059] hover:text-[#D4AF37] whitespace-nowrap shrink-0 cursor-pointer"
-                          >
-                            +
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {activeTab === 'reorder' && (
-                    <div className="space-y-4">
-                      <p className="text-xs font-semibold text-[#C5A059]">
-                        {t.appShowcase.mockup.reorderTitle}
-                      </p>
-                      <div className="space-y-2.5">
-                        {t.appShowcase.mockup.reorderItems.map((line) => (
+                <div className="p-5 min-h-[260px] flex flex-col justify-between">
+                  <AnimatePresence mode="wait">
+                    {activeTab === 'catalog' && (
+                      <motion.div
+                        key="tab-catalog"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: 0.25, ease: URUK_EASE }}
+                        className="space-y-2.5"
+                      >
+                        {t.appShowcase.mockup.catalogItems.map((item) => (
                           <div
-                            key={line}
-                            className="p-3 bg-[#121110] border border-[#C5A059]/15 rounded-md text-xs sm:text-sm text-[#F5F0E6]/88 tabular-nums"
+                            key={item.name}
+                            className="p-3.5 bg-[#121110] border border-[#C5A059]/15 rounded-md flex items-center justify-between gap-3"
                           >
-                            {line}
+                            <div>
+                              <p className="text-sm font-bold text-[#F5F0E6]">{item.name}</p>
+                              <p className="text-xs text-[#F5F0E6]/65 mt-0.5">
+                                {item.brand} · {item.unit}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={onOpenAppModal}
+                              className="text-sm font-bold text-[#C5A059] hover:text-[#DBB96B] px-2 cursor-pointer"
+                            >
+                              +
+                            </button>
                           </div>
                         ))}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setReorderTriggered(true)}
-                        className="w-full py-2.5 px-4 bg-[#C5A059] hover:bg-[#D4AF37] text-[#121110] font-bold text-xs rounded-md transition-colors cursor-pointer"
-                      >
-                        {reorderTriggered
-                          ? t.appShowcase.mockup.reorderConfirmed
-                          : t.appShowcase.mockup.reorderAction}
-                      </button>
-                    </div>
-                  )}
+                      </motion.div>
+                    )}
 
-                  {activeTab === 'delivery' && (
-                    <div className="space-y-3">
-                      <p className="text-xs font-semibold text-[#C5A059] mb-1">
-                        {t.appShowcase.mockup.deliveryTitle}
-                      </p>
-                      {t.appShowcase.mockup.deliverySteps.map((step) => (
-                        <div
-                          key={step.place}
-                          className="p-3.5 bg-[#121110] border border-[#C5A059]/15 rounded-md"
-                        >
-                          <p className="text-sm font-semibold text-[#F5F0E6] mb-1">{step.place}</p>
-                          <p className="text-xs text-[#C5A059]/90">{step.window}</p>
+                    {activeTab === 'reorder' && (
+                      <motion.div
+                        key="tab-reorder"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: 0.25, ease: URUK_EASE }}
+                        className="space-y-3.5"
+                      >
+                        <p className="text-xs font-semibold text-[#C5A059]">
+                          {t.appShowcase.mockup.reorderTitle}
+                        </p>
+                        <div className="space-y-2">
+                          {t.appShowcase.mockup.reorderItems.map((line) => (
+                            <div
+                              key={line}
+                              className="p-3 bg-[#121110] border border-[#C5A059]/15 rounded-md text-xs sm:text-sm text-[#F5F0E6]/88 tabular-nums"
+                            >
+                              {line}
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
-                  )}
+                        <button
+                          type="button"
+                          onClick={() => setReorderTriggered(true)}
+                          className="w-full py-2.5 px-4 bg-[#C5A059] hover:bg-[#DBB96B] text-[#121110] font-bold text-xs rounded-[4px] transition-colors cursor-pointer"
+                        >
+                          {reorderTriggered
+                            ? t.appShowcase.mockup.reorderConfirmed
+                            : t.appShowcase.mockup.reorderAction}
+                        </button>
+                      </motion.div>
+                    )}
+
+                    {activeTab === 'delivery' && (
+                      <motion.div
+                        key="tab-delivery"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: 0.25, ease: URUK_EASE }}
+                        className="space-y-2.5"
+                      >
+                        <p className="text-xs font-semibold text-[#C5A059]">
+                          {t.appShowcase.mockup.deliveryTitle}
+                        </p>
+                        {t.appShowcase.mockup.deliverySteps.map((step) => (
+                          <div
+                            key={step.place}
+                            className="p-3.5 bg-[#121110] border border-[#C5A059]/15 rounded-md flex items-center justify-between gap-2"
+                          >
+                            <p className="text-sm font-semibold text-[#F5F0E6]">{step.place}</p>
+                            <p className="text-xs text-[#C5A059]/90">{step.window}</p>
+                          </div>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </Reveal>
         </div>
       </div>
     </section>

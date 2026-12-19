@@ -1,9 +1,11 @@
 import { FormEvent, useState } from 'react';
-import { CheckCircle2, GraduationCap, MessageCircle, Users } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Check, CheckCircle2, MessageCircle } from 'lucide-react';
 import { Language, TranslationContent } from '../i18n/translations';
 import { siteConfig } from '../config/siteConfig';
-import { ResilientImage } from './ResilientImage';
 import { createWhatsAppLeadUrl, isValidIraqPhone, triggerExternalLink } from '../utils/whatsapp';
+import { ResilientImage } from './ResilientImage';
+import { Reveal, ScrollParallaxFrame, URUK_EASE } from './MotionPrimitives';
 
 interface BaristaAcademyProps {
   lang: Language;
@@ -11,21 +13,13 @@ interface BaristaAcademyProps {
 }
 
 export function BaristaAcademy({ lang, t }: BaristaAcademyProps) {
+  const [selectedTrack, setSelectedTrack] = useState(t.academy.tracks[0].title);
   const [fullName, setFullName] = useState('');
-  const [city, setCity] = useState(t.academy.form.cityOptions[0]);
-  const [applicantType, setApplicantType] = useState<'individual' | 'cafe_team'>('individual');
-  const [preferredTrack, setPreferredTrack] = useState(t.academy.tracks[0].title);
   const [phone, setPhone] = useState('');
+  const [city, setCity] = useState(t.academy.fields.cities[0]);
+  const [attendeeType, setAttendeeType] = useState<'individual' | 'team'>('team');
   const [error, setError] = useState<string | null>(null);
   const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
-
-  const handleTrackSelect = (trackTitle: string) => {
-    setPreferredTrack(trackTitle);
-    const formEl = document.getElementById('academy-form');
-    if (formEl) {
-      formEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -33,50 +27,56 @@ export function BaristaAcademy({ lang, t }: BaristaAcademyProps) {
     const trimmedPhone = phone.trim();
 
     if (!trimmedName) {
-      setError(t.academy.form.errors.nameRequired);
+      setError(t.academy.errors.nameRequired);
       return;
     }
     if (!trimmedPhone) {
-      setError(t.academy.form.errors.phoneRequired);
+      setError(t.academy.errors.phoneRequired);
       return;
     }
     if (!isValidIraqPhone(trimmedPhone)) {
-      setError(t.academy.form.errors.phoneInvalid);
+      setError(t.academy.errors.phoneInvalid);
       return;
     }
 
     setError(null);
-    const applicantLabel =
-      t.academy.form.applicantTypes.find((item) => item.value === applicantType)?.label ??
-      applicantType;
+    const typeLabel =
+      attendeeType === 'team'
+        ? t.academy.fields.attendeeTeam
+        : t.academy.fields.attendeeIndividual;
 
     const lines =
       lang === 'ar'
         ? [
-            'مرحباً أكاديمية أوروك، أود التسجيل في دورة تدريبية:',
+            'مرحباً أكاديمية أوروك، أرغب بالتسجيل:',
             `الاسم: ${trimmedName}`,
-            `الصفة: ${applicantLabel}`,
-            `المسار: ${preferredTrack}`,
-            `المحافظة: ${city}`,
-            `رقم التواصل: ${trimmedPhone}`,
+            `المدينة: ${city}`,
+            `المسار: ${selectedTrack}`,
+            `النوع: ${typeLabel}`,
+            `الهاتف: ${trimmedPhone}`,
           ]
         : [
-            'Hello URUK Barista Academy, I would like to enroll:',
+            'Hello URUK Academy, I would like to book:',
             `Name: ${trimmedName}`,
-            `Applicant Type: ${applicantLabel}`,
-            `Track: ${preferredTrack}`,
             `City: ${city}`,
-            `Phone/WhatsApp: ${trimmedPhone}`,
+            `Track: ${selectedTrack}`,
+            `Type: ${typeLabel}`,
+            `Phone: ${trimmedPhone}`,
           ];
 
-    const isErbil = city.includes('أربيل') || city.toLowerCase().includes('erbil');
+    const isErbil =
+      city.includes('أربيل') ||
+      city.includes('السليمانية') ||
+      city.toLowerCase().includes('erbil') ||
+      city.toLowerCase().includes('sulaymaniyah');
+
     const targetDigits = isErbil
       ? siteConfig.contact.erbilPhoneDigits
       : siteConfig.contact.baghdadPhoneDigits;
 
-    const whatsappUrl = createWhatsAppLeadUrl(targetDigits, lines);
-    setSubmittedUrl(whatsappUrl);
-    triggerExternalLink(whatsappUrl);
+    const url = createWhatsAppLeadUrl(targetDigits, lines);
+    setSubmittedUrl(url);
+    triggerExternalLink(url);
   };
 
   const handleReset = () => {
@@ -86,263 +86,204 @@ export function BaristaAcademy({ lang, t }: BaristaAcademyProps) {
     setSubmittedUrl(null);
   };
 
+  const activeTrackObj =
+    t.academy.tracks.find((tr) => tr.title === selectedTrack) ?? t.academy.tracks[0];
+
   return (
     <section
       id="academy"
-      className="bg-[#F5F0E6] text-[#1A1816] py-20 lg:py-28 border-b border-[#1A1816]/10"
+      className="bg-[#16120E] text-[#F5EFE4] py-20 lg:py-28 border-b border-[#C5A059]/20 overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header Split with Training Image */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-14">
-          <div className="lg:col-span-7">
-            <p className="text-xs font-semibold tracking-[0.16em] text-[#8E6D32] mb-3">
-              {t.academy.kicker}
-            </p>
-            <h2
-              className={`text-balance text-3xl sm:text-4xl lg:text-[2.65rem] font-bold leading-tight mb-5 ${
-                lang === 'en' ? 'font-display-en' : 'font-arabic'
-              }`}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        {/* Upper Half: Parallax Studio Visual + 3 Minimal Expandable Course Rows */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <Reveal className="lg:col-span-6">
+            <ScrollParallaxFrame
+              parallaxOffset={28}
+              zoomFrom={1.09}
+              zoomTo={1.0}
+              className="rounded-md border border-[#C5A059]/25 aspect-[16/10] bg-[#1E1914]"
             >
-              {t.academy.headline}
-            </h2>
-            <p className="text-base sm:text-lg text-[#1A1816]/80 leading-relaxed mb-8 max-w-2xl">
-              {t.academy.subheadline}
-            </p>
-
-            {/* Dual Audiences */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {t.academy.audiences.map((aud, index) => (
-                <div
-                  key={aud.title}
-                  className="p-5 bg-[#EFE8DA] border border-[#1A1816]/12 rounded-lg"
-                >
-                  <div className="flex items-center gap-2 text-[#8E6D32] mb-2">
-                    {index === 0 ? (
-                      <GraduationCap className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    ) : (
-                      <Users className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    )}
-                    <h3 className="text-sm font-bold text-[#1A1816]">{aud.title}</h3>
-                  </div>
-                  <p className="text-sm text-[#1A1816]/75 leading-relaxed">{aud.detail}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="lg:col-span-5">
-            <div className="aspect-[4/3] rounded-lg overflow-hidden border border-[#1A1816]/15 bg-[#1A1816]">
               <ResilientImage
                 src={siteConfig.images.baristaAcademy}
-                alt={
-                  lang === 'ar'
-                    ? 'تدريب عملي على فن اللاتيه في أكاديمية أوروك'
-                    : 'Barista latte art practical training at URUK Academy'
-                }
+                alt={t.academy.headline}
                 className="w-full h-full object-cover"
-                fallbackLabel="URUK ACADEMY"
+                fallbackTitle="URUK ACADEMY"
               />
-            </div>
-          </div>
-        </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#121110]/70 via-transparent to-transparent pointer-events-none" />
+            </ScrollParallaxFrame>
+          </Reveal>
 
-        {/* 3 Training Tracks + Registration Form */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Tracks List */}
-          <div className="lg:col-span-7 space-y-4">
-            {t.academy.tracks.map((track) => {
-              const isSelected = preferredTrack === track.title;
-              return (
-                <article
-                  key={track.number}
-                  className={`p-6 rounded-lg border transition-colors ${
-                    isSelected
-                      ? 'bg-[#1A1816] text-[#F5F0E6] border-[#C5A059]'
-                      : 'bg-[#EFE8DA] text-[#1A1816] border-[#1A1816]/15 hover:border-[#8E6D32]/50'
-                  }`}
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-                    <div className="flex items-baseline gap-3">
-                      <span
-                        className={`font-inscribed text-sm font-semibold tabular-nums ${
-                          isSelected ? 'text-[#C5A059]' : 'text-[#8E6D32]'
-                        }`}
-                      >
-                        {track.number}
-                      </span>
-                      <h3 className="text-lg sm:text-xl font-bold">{track.title}</h3>
-                    </div>
+          <Reveal delay={0.1} className="lg:col-span-6 space-y-6">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold tracking-[0.18em] text-[#C5A059]">
+                {t.academy.kicker}
+              </p>
+              <h2
+                className={`text-balance text-3xl sm:text-4xl lg:text-[2.85rem] font-bold leading-tight text-[#F5EFE4] ${
+                  lang === 'en' ? 'font-display-en' : 'font-arabic'
+                }`}
+              >
+                {t.academy.headline}
+              </h2>
+              <p className="text-sm sm:text-base text-[#B9AD9A]">{t.academy.subheadline}</p>
+            </div>
+
+            {/* Clean Expandable Numbered Rows with Smooth Accordion Animation */}
+            <div className="border-t border-[#C5A059]/30 divide-y divide-[#C5A059]/22">
+              {t.academy.tracks.map((track, idx) => {
+                const isSelected = selectedTrack === track.title;
+                const rowNum = String(idx + 1).padStart(2, '0');
+                return (
+                  <div key={track.id} className="py-1">
                     <button
                       type="button"
-                      onClick={() => handleTrackSelect(track.title)}
-                      className={`text-xs font-semibold underline underline-offset-4 self-start sm:self-auto cursor-pointer whitespace-nowrap ${
-                        isSelected
-                          ? 'text-[#C5A059]'
-                          : 'text-[#8E6D32] hover:text-[#1A1816]'
+                      onClick={() => setSelectedTrack(track.title)}
+                      className={`w-full text-start py-3.5 px-1 flex items-center justify-between gap-4 transition-colors cursor-pointer ${
+                        isSelected ? 'text-[#DBB96B]' : 'text-[#F5EFE4] hover:text-[#DBB96B]'
                       }`}
                     >
-                      {track.audience}
-                    </button>
-                  </div>
-
-                  <p
-                    className={`text-sm leading-relaxed mb-4 ${
-                      isSelected ? 'text-[#F5F0E6]/80' : 'text-[#1A1816]/75'
-                    }`}
-                  >
-                    {track.description}
-                  </p>
-
-                  <div
-                    className={`pt-3 border-t text-xs flex flex-wrap items-center gap-x-3 gap-y-1 ${
-                      isSelected
-                        ? 'border-[#C5A059]/20 text-[#F5F0E6]/75'
-                        : 'border-[#1A1816]/10 text-[#1A1816]/70'
-                    }`}
-                  >
-                    {track.modules.map((mod, idx) => (
-                      <span key={mod} className="inline-flex items-center gap-3">
-                        <span>{mod}</span>
-                        {idx < track.modules.length - 1 && (
-                          <span aria-hidden="true">·</span>
-                        )}
+                      <span className="flex items-baseline gap-3.5 min-w-0">
+                        <span className="text-xs font-bold text-[#C5A059] tabular-nums shrink-0">
+                          {rowNum}.
+                        </span>
+                        <span className="text-base sm:text-lg font-semibold truncate">
+                          {track.title}
+                        </span>
                       </span>
-                    ))}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                      <span className="text-xs text-[#B9AD9A] tabular-nums whitespace-nowrap shrink-0">
+                        {track.duration}
+                      </span>
+                    </button>
 
-          {/* Interactive Registration Form */}
+                    <AnimatePresence initial={false}>
+                      {isSelected && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.3, ease: URUK_EASE }}
+                          className="overflow-hidden"
+                        >
+                          <div className="pb-4 ps-8 pe-2 space-y-2">
+                            <p className="text-sm text-[#B9AD9A]">{track.summary}</p>
+                            <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[#F5EFE4]/85">
+                              {track.outcomes.map((outcome) => (
+                                <span key={outcome} className="inline-flex items-center gap-1.5">
+                                  <Check className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
+                                  <span>{outcome}</span>
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          </Reveal>
+        </div>
+
+        {/* Compact Streamlined WhatsApp Booking Strip */}
+        <Reveal delay={0.08} className="max-w-3xl mx-auto">
           <div
-            id="academy-form"
-            className="lg:col-span-5 bg-[#1A1816] text-[#F5F0E6] border border-[#C5A059]/30 rounded-lg p-6 sm:p-8"
+            id="academy-booking"
+            className="p-6 sm:p-8 bg-[#1E1914] border border-[#C5A059]/25 rounded-md scroll-mt-24"
           >
-            <h3 className="text-xl font-bold text-[#F5F0E6] mb-2">{t.academy.form.title}</h3>
-            <p className="text-sm text-[#F5F0E6]/75 leading-relaxed mb-6">
-              {t.academy.form.subtitle}
-            </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+              <h3 className="text-xl font-bold">{t.academy.formTitle}</h3>
+              <p className="text-xs text-[#C5A059] font-semibold">
+                {activeTrackObj.title} · {activeTrackObj.duration}
+              </p>
+            </div>
 
             {submittedUrl ? (
-              <div className="p-5 bg-[#121110] border border-[#C5A059]/35 rounded-md space-y-4">
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-[#C5A059] shrink-0 mt-0.5" aria-hidden="true" />
-                  <div>
-                    <h4 className="text-base font-bold text-[#F5F0E6]">
-                      {t.academy.form.successTitle}
-                    </h4>
-                    <p className="text-sm text-[#F5F0E6]/75 mt-1">{t.academy.form.successBody}</p>
-                  </div>
+              <div className="p-5 bg-[#121110] border border-[#C5A059]/35 rounded-md flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-[#C5A059] shrink-0" aria-hidden="true" />
+                  <p className="text-sm font-bold text-[#F5EFE4]">
+                    {t.academy.successTitle} · {t.academy.successBody}
+                  </p>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <a
                     href={submittedUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#C5A059] hover:bg-[#D4AF37] text-[#121110] font-bold text-xs rounded-md transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#C5A059] hover:bg-[#DBB96B] text-[#121110] font-bold text-xs rounded-[4px]"
                   >
                     <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>{t.academy.form.reopenWhatsapp}</span>
+                    <span>{t.academy.reopenWhatsapp}</span>
                   </a>
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="px-4 py-2.5 border border-[#C5A059]/30 hover:border-[#C5A059] text-xs font-semibold text-[#F5F0E6] rounded-md transition-colors cursor-pointer"
+                    className="px-3.5 py-2 border border-[#C5A059]/30 text-xs font-semibold text-[#F5EFE4] rounded-[4px] cursor-pointer"
                   >
-                    {t.academy.form.resetBtn}
+                    {t.academy.resetBtn}
                   </button>
                 </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-                <div>
-                  <label htmlFor="academy-name" className="block text-xs font-semibold text-[#C5A059] mb-1.5">
-                    {t.academy.form.fullName}
-                  </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   <input
-                    id="academy-name"
+                    id="acad-name"
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder={t.academy.form.fullNamePlaceholder}
-                    className="w-full px-3.5 py-2.5 bg-[#121110] border border-[#C5A059]/25 focus:border-[#C5A059] focus:outline-none rounded-md text-sm text-[#F5F0E6] placeholder:text-[#F5F0E6]/35"
+                    placeholder={t.academy.fields.fullName}
+                    className="w-full px-3.5 py-2.5 bg-[#121110] border border-[#C5A059]/25 focus:border-[#DBB96B] focus:outline-none rounded-[4px] text-sm text-[#F5EFE4] placeholder:text-[#B9AD9A]/50"
                     required
                   />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="academy-city" className="block text-xs font-semibold text-[#C5A059] mb-1.5">
-                      {t.academy.form.city}
-                    </label>
-                    <select
-                      id="academy-city"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-[#121110] border border-[#C5A059]/25 focus:border-[#C5A059] focus:outline-none rounded-md text-sm text-[#F5F0E6]"
-                    >
-                      {t.academy.form.cityOptions.map((option) => (
-                        <option key={option} value={option}>
-                          {option}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="academy-type" className="block text-xs font-semibold text-[#C5A059] mb-1.5">
-                      {t.academy.form.applicantType}
-                    </label>
-                    <select
-                      id="academy-type"
-                      value={applicantType}
-                      onChange={(e) =>
-                        setApplicantType(e.target.value as 'individual' | 'cafe_team')
-                      }
-                      className="w-full px-3.5 py-2.5 bg-[#121110] border border-[#C5A059]/25 focus:border-[#C5A059] focus:outline-none rounded-md text-sm text-[#F5F0E6]"
-                    >
-                      {t.academy.form.applicantTypes.map((typeOption) => (
-                        <option key={typeOption.value} value={typeOption.value}>
-                          {typeOption.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="academy-track" className="block text-xs font-semibold text-[#C5A059] mb-1.5">
-                    {t.academy.form.preferredTrack}
-                  </label>
-                  <select
-                    id="academy-track"
-                    value={preferredTrack}
-                    onChange={(e) => setPreferredTrack(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-[#121110] border border-[#C5A059]/25 focus:border-[#C5A059] focus:outline-none rounded-md text-sm text-[#F5F0E6]"
-                  >
-                    {t.academy.tracks.map((track) => (
-                      <option key={track.number} value={track.title}>
-                        {track.number}. {track.title}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="academy-phone" className="block text-xs font-semibold text-[#C5A059] mb-1.5">
-                    {t.academy.form.phone}
-                  </label>
                   <input
-                    id="academy-phone"
+                    id="acad-phone"
                     type="tel"
                     dir="ltr"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder={t.academy.form.phonePlaceholder}
-                    className="w-full px-3.5 py-2.5 bg-[#121110] border border-[#C5A059]/25 focus:border-[#C5A059] focus:outline-none rounded-md text-sm text-[#F5F0E6] placeholder:text-[#F5F0E6]/35 tabular-nums text-start"
+                    placeholder={t.academy.fields.phonePlaceholder}
+                    className="w-full px-3.5 py-2.5 bg-[#121110] border border-[#C5A059]/25 focus:border-[#DBB96B] focus:outline-none rounded-[4px] text-sm text-[#F5EFE4] placeholder:text-[#B9AD9A]/50 tabular-nums text-start"
                     required
                   />
+                  <select
+                    id="acad-city"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-[#121110] border border-[#C5A059]/25 focus:border-[#DBB96B] focus:outline-none rounded-[4px] text-sm text-[#F5EFE4]"
+                  >
+                    {t.academy.fields.cities.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setAttendeeType('team')}
+                      className={`py-2.5 px-2 rounded-[4px] text-xs font-semibold border cursor-pointer truncate transition-colors ${
+                        attendeeType === 'team'
+                          ? 'bg-[#C5A059] text-[#121110] border-[#C5A059]'
+                          : 'bg-[#121110] text-[#B9AD9A] border-[#C5A059]/25'
+                      }`}
+                    >
+                      {t.academy.fields.attendeeTeam}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAttendeeType('individual')}
+                      className={`py-2.5 px-2 rounded-[4px] text-xs font-semibold border cursor-pointer truncate transition-colors ${
+                        attendeeType === 'individual'
+                          ? 'bg-[#C5A059] text-[#121110] border-[#C5A059]'
+                          : 'bg-[#121110] text-[#B9AD9A] border-[#C5A059]/25'
+                      }`}
+                    >
+                      {t.academy.fields.attendeeIndividual}
+                    </button>
+                  </div>
                 </div>
 
                 {error && (
@@ -353,15 +294,15 @@ export function BaristaAcademy({ lang, t }: BaristaAcademyProps) {
 
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#C5A059] hover:bg-[#D4AF37] text-[#121110] font-bold text-sm rounded-md transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-[#B78F3A] via-[#CAA553] to-[#DBB96B] hover:opacity-95 text-[#121110] font-bold text-sm rounded-[4px] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{t.academy.form.submitBtn}</span>
+                  <span>{t.academy.submitBtn}</span>
                 </button>
               </form>
             )}
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
