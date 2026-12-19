@@ -1,7 +1,7 @@
-import heroSyrupBeveragesImg from '../assets/images/hero_syrup_beverages_1797191067334.jpg';
+import heroSyrupBeveragesImg from '../assets/images/Syrups & Beverage Supply.jpeg';
 import ourStoryImg from '../assets/images/Our Story.jpeg';
 import b2bChaiMatchaBarImg from '../assets/images/b2b_chai_matcha_bar_1797191068113.jpg';
-import academyLatteImg from '../assets/images/barista_academy_training_1797177385636.jpg';
+import academyLatteImg from '../assets/images/الاكاديمي.jpeg';
 import brandSweetbirdImg from '../assets/images/real_brand_sweetbird.jpg';
 import brandIlDogeImg from '../assets/images/real_brand_ildoge.jpg';
 import brandZumaImg from '../assets/images/real_brand_zuma.jpg';
