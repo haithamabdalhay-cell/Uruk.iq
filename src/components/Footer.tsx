@@ -12,7 +12,7 @@ interface FooterProps {
 
 export function Footer({ lang, t, onOpenAppModal, onReplayIntro }: FooterProps) {
   return (
-    <footer className="bg-[#0D0C0B] text-[#F5EFE4]/75 border-t border-[#C5A059]/20">
+    <footer id="contact" className="bg-[#0D0C0B] text-[#F5EFE4]/75 border-t border-[#C5A059]/20 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
           {/* Brand Column */}

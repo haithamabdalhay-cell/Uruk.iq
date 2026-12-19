@@ -10,12 +10,11 @@ import { BrandStory } from './components/BrandStory';
 import { B2BSolutions } from './components/B2BSolutions';
 import { AppShowcase } from './components/AppShowcase';
 import { BaristaAcademy } from './components/BaristaAcademy';
-import { LocationsContact } from './components/LocationsContact';
 import { Footer } from './components/Footer';
 import { OrderAppModal } from './components/OrderAppModal';
 import { BrandCatalogModal } from './components/BrandCatalogModal';
 
-const STORAGE_KEY = 'uruk_lang';
+const STORAGE_KEY = 'uruk_lang_v2';
 
 export default function App() {
   const [lang, setLang] = useState<Language>(() => {
@@ -27,7 +26,7 @@ export default function App() {
     } catch {
       // Ignore storage access errors in restricted frames
     }
-    return 'ar';
+    return 'en';
   });
 
   // Plays the creative golden wave intro on every fresh load and refresh
@@ -107,7 +106,6 @@ export default function App() {
           />
           <AppShowcase lang={lang} t={t} onOpenAppModal={() => setIsAppModalOpen(true)} />
           <BaristaAcademy key={`academy-${lang}`} lang={lang} t={t} />
-          <LocationsContact key={`contact-${lang}`} lang={lang} t={t} />
         </main>
 
         <Footer
