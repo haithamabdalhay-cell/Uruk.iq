@@ -1,13 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Language, translations } from './i18n/translations';
-import { siteConfig } from './config/siteConfig';
-import {
-  fetchGoogleSheetCatalog,
-  loadStoredSheetState,
-  saveStoredSheetState,
-  SheetSyncState,
-} from './utils/sheetCatalog';
 import { IntroSplash } from './components/IntroSplash';
 import { ScrollProgressBar } from './components/MotionPrimitives';
 import { Navbar } from './components/Navbar';
@@ -19,7 +12,7 @@ import { BaristaAcademy } from './components/BaristaAcademy';
 import { LocationsContact } from './components/LocationsContact';
 import { Footer } from './components/Footer';
 import { OrderAppModal } from './components/OrderAppModal';
-import { SheetSyncModal } from './components/SheetSyncModal';
+import { CatalogWhatsAppModal } from './components/CatalogWhatsAppModal';
 
 const STORAGE_KEY = 'uruk_lang';
 
@@ -41,11 +34,8 @@ export default function App() {
   const [introFinished, setIntroFinished] = useState<boolean>(false);
 
   const [isAppModalOpen, setIsAppModalOpen] = useState(false);
-  const [isSheetModalOpen, setIsSheetModalOpen] = useState(false);
-  const [isSyncingSheet, setIsSyncingSheet] = useState(false);
-  const [sheetState, setSheetState] = useState<SheetSyncState>(() =>
-    loadStoredSheetState(siteConfig.catalog.googleSheetUrl)
-  );
+  const [isCatalogModalOpen, setIsCatalogModalOpen] = useState(false);
+  const [selectedCatalogBrand, setSelectedCatalogBrand] = useState<string | null>(null);
 
   const t = translations[lang];
 
@@ -60,36 +50,9 @@ export default function App() {
     setShowIntro(true);
   }, []);
 
-  const handleSyncSheet = useCallback(async (urlToFetch?: string) => {
-    const targetUrl = urlToFetch ?? sheetState.sheetUrl;
-    if (!targetUrl) {
-      setIsSheetModalOpen(true);
-      return;
-    }
-    setIsSyncingSheet(true);
-    try {
-      const products = await fetchGoogleSheetCatalog(targetUrl);
-      const syncedAt = saveStoredSheetState(targetUrl, products);
-      setSheetState({
-        sheetUrl: targetUrl,
-        lastSyncedAt: syncedAt,
-        source: 'google_sheet',
-        products,
-      });
-    } catch {
-      // Keep existing cached or default products if offline / unreachable
-    } finally {
-      setIsSyncingSheet(false);
-    }
-  }, [sheetState.sheetUrl]);
-
-  // Auto-sync on mount if a Google Sheet URL is already saved or configured
-  useEffect(() => {
-    const initialUrl = sheetState.sheetUrl || siteConfig.catalog.googleSheetUrl;
-    if (initialUrl) {
-      void handleSyncSheet(initialUrl);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const handleRequestCatalog = useCallback((brandName: string | null) => {
+    setSelectedCatalogBrand(brandName);
+    setIsCatalogModalOpen(true);
   }, []);
 
   useEffect(() => {
@@ -138,11 +101,7 @@ export default function App() {
           <B2BSolutions
             lang={lang}
             t={t}
-            sheetState={sheetState}
-            isSyncingSheet={isSyncingSheet}
-            onSyncNow={() => void handleSyncSheet()}
-            onOpenSheetModal={() => setIsSheetModalOpen(true)}
-            onOpenAppModal={() => setIsAppModalOpen(true)}
+            onRequestCatalog={handleRequestCatalog}
           />
           <AppShowcase lang={lang} t={t} onOpenAppModal={() => setIsAppModalOpen(true)} />
           <BaristaAcademy key={`academy-${lang}`} lang={lang} t={t} />
@@ -164,13 +123,12 @@ export default function App() {
           t={t}
         />
 
-        <SheetSyncModal
-          key={`sheet-${lang}`}
-          isOpen={isSheetModalOpen}
-          onClose={() => setIsSheetModalOpen(false)}
+        <CatalogWhatsAppModal
+          isOpen={isCatalogModalOpen}
+          onClose={() => setIsCatalogModalOpen(false)}
+          lang={lang}
           t={t}
-          sheetState={sheetState}
-          onSyncComplete={(nextState) => setSheetState(nextState)}
+          selectedBrand={selectedCatalogBrand}
         />
       </div>
     </MotionConfig>

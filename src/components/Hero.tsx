@@ -81,7 +81,7 @@ export function Hero({ lang, t, introFinished, onOpenAppModal }: HeroProps) {
               className="flex flex-wrap items-center gap-3.5 pt-2"
             >
               <a
-                href="#live-catalog"
+                href="#brands"
                 className="group inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#B78F3A] via-[#CAA553] to-[#DBB96B] text-[#121110] font-bold text-sm rounded-[4px] transition-transform duration-200 hover:-translate-y-0.5 whitespace-nowrap"
               >
                 <span>{t.hero.secondaryCta}</span>

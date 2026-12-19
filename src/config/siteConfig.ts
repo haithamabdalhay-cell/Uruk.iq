@@ -2,6 +2,9 @@ import heroSyrupBeveragesImg from '../assets/images/hero_syrup_beverages_1797191
 import storySyrupsBotanicalsImg from '../assets/images/story_syrups_botanicals_1797191067062.jpg';
 import b2bChaiMatchaBarImg from '../assets/images/b2b_chai_matcha_bar_1797191068113.jpg';
 import academyLatteImg from '../assets/images/barista_academy_training_1797177385636.jpg';
+import brandSweetbirdImg from '../assets/images/real_brand_sweetbird.jpg';
+import brandIlDogeImg from '../assets/images/real_brand_ildoge.jpg';
+import brandZumaImg from '../assets/images/real_brand_zuma.jpg';
 
 export interface SiteConfig {
   brand: {
@@ -41,6 +44,9 @@ export interface SiteConfig {
     storyVisual: string;
     b2bSolutions: string;
     baristaAcademy: string;
+    brandSweetbird: string;
+    brandIlDoge: string;
+    brandZuma: string;
   };
 }
 
@@ -78,6 +84,9 @@ export const siteConfig: SiteConfig = {
     storyVisual: storySyrupsBotanicalsImg,
     b2bSolutions: b2bChaiMatchaBarImg,
     baristaAcademy: academyLatteImg,
+    brandSweetbird: brandSweetbirdImg,
+    brandIlDoge: brandIlDogeImg,
+    brandZuma: brandZumaImg,
   },
 };
 

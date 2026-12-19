@@ -71,6 +71,7 @@ export interface TranslationContent {
     highlightsLabel: string;
     brandsLabel: string;
     requestCatalogBtn: string;
+    primaryCatalogCta: string;
     sheetBrowser: {
       title: string;
       subtitle: string;
@@ -254,6 +255,17 @@ export interface TranslationContent {
     currentSourceGoogle: string;
     currentSourceDefault: string;
   };
+  catalogModal: {
+    allBrandsLabel: string;
+    title: string;
+    subtitle: string;
+    baghdadTitle: string;
+    baghdadCity: string;
+    erbilTitle: string;
+    erbilCity: string;
+    closeLabel: string;
+    note: string;
+  };
 }
 
 export const translations: Record<Language, TranslationContent> = {
@@ -281,7 +293,7 @@ export const translations: Record<Language, TranslationContent> = {
       headline: 'سيروبات ومشروبات بمعيار عالمي',
       subheadline: 'Sweetbird · IL DOGE · ZUMA للمقاهي والفنادق.',
       primaryCta: 'تفعيل التطبيق',
-      secondaryCta: 'تصفح توفر المواد',
+      secondaryCta: 'استكشف العلامات',
       metrics: [
         { value: '+45', label: 'سيروب Sweetbird' },
         { value: '29', label: 'نكهة IL DOGE' },
@@ -304,8 +316,8 @@ export const translations: Record<Language, TranslationContent> = {
         },
         {
           number: '02.',
-          title: 'توفر مباشر',
-          text: 'جدول حي يعكس حالة المخزون.',
+          title: 'كتالوج مباشر',
+          text: 'اطلب القائمة الرسمية عبر واتساب.',
         },
         {
           number: '03.',
@@ -341,10 +353,11 @@ export const translations: Record<Language, TranslationContent> = {
       kicker: 'الحلول',
       headline: 'خطوط توريد متخصصة',
       subheadline: 'بدون أسعار عامة — حالة التوفر فقط.',
-      noPriceNotice: 'الأسعار التعاقدية عبر التطبيق أو واتساب.',
+      noPriceNotice: 'الأسعار التعاقدية وتفاصيل الجملة تُرسل حصراً عبر واتساب أو التطبيق.',
       highlightsLabel: 'المزايا',
       brandsLabel: 'العلامات',
-      requestCatalogBtn: 'طلب قائمة الجملة',
+      requestCatalogBtn: 'اطلب الكتالوج',
+      primaryCatalogCta: 'اطلب الكتالوج عبر واتساب',
       categories: [
         {
           key: 'syrups',
@@ -651,6 +664,17 @@ export const translations: Record<Language, TranslationContent> = {
       currentSourceGoogle: 'متصل بـ Google Sheet',
       currentSourceDefault: 'البيانات المدمجة',
     },
+    catalogModal: {
+      allBrandsLabel: 'SWEETBIRD · IL DOGE · ZUMA',
+      title: 'اطلب الكتالوج عبر واتساب',
+      subtitle: 'اختر الفرع الأقرب إليك لفتح محادثة مباشرة.',
+      baghdadTitle: 'واتساب بغداد',
+      baghdadCity: 'بغداد',
+      erbilTitle: 'واتساب أربيل',
+      erbilCity: 'أربيل',
+      closeLabel: 'إغلاق',
+      note: 'لا تُعرض أسعار عامة — نرسل قائمة الجملة الخاصة بمقهاك مباشرة.',
+    },
   },
   en: {
     dir: 'ltr',
@@ -676,7 +700,7 @@ export const translations: Record<Language, TranslationContent> = {
       headline: 'Syrups & Beverage Supply',
       subheadline: 'Sweetbird · IL DOGE · ZUMA for cafés & hotels.',
       primaryCta: 'Request Access',
-      secondaryCta: 'View Availability',
+      secondaryCta: 'Explore Brands',
       metrics: [
         { value: '45+', label: 'Sweetbird Syrups' },
         { value: '29', label: 'IL DOGE Flavors' },
@@ -699,8 +723,8 @@ export const translations: Record<Language, TranslationContent> = {
         },
         {
           number: '02.',
-          title: 'Live Stock',
-          text: 'Real-time sheet availability tracking.',
+          title: 'Private Catalog',
+          text: 'Direct wholesale list via WhatsApp.',
         },
         {
           number: '03.',
@@ -736,10 +760,11 @@ export const translations: Record<Language, TranslationContent> = {
       kicker: 'Solutions',
       headline: 'Focused Supply Lines',
       subheadline: 'No public prices — live stock only.',
-      noPriceNotice: 'Wholesale pricing via App or WhatsApp.',
+      noPriceNotice: 'Contract wholesale pricing is shared privately via WhatsApp or the App.',
       highlightsLabel: 'Key Specs',
       brandsLabel: 'Lines',
-      requestCatalogBtn: 'Request Wholesale',
+      requestCatalogBtn: 'Request Catalog',
+      primaryCatalogCta: 'Request Catalog via WhatsApp',
       categories: [
         {
           key: 'syrups',
@@ -1045,6 +1070,17 @@ export const translations: Record<Language, TranslationContent> = {
       successMessage: 'Synced',
       currentSourceGoogle: 'Live Google Sheet',
       currentSourceDefault: 'Built-in catalog',
+    },
+    catalogModal: {
+      allBrandsLabel: 'SWEETBIRD · IL DOGE · ZUMA',
+      title: 'Request Catalog via WhatsApp',
+      subtitle: 'Choose your nearest branch to start a direct chat.',
+      baghdadTitle: 'Baghdad WhatsApp',
+      baghdadCity: 'Baghdad',
+      erbilTitle: 'Erbil WhatsApp',
+      erbilCity: 'Erbil',
+      closeLabel: 'Close',
+      note: 'No public prices — we share your tailored wholesale catalog directly.',
     },
   },
 };
