@@ -68,6 +68,16 @@ export function B2BSolutions({
       imageFitClass: 'object-cover object-center',
       sourceAlt: 'ZUMA official Matcha, Hot Chocolate and Sauce product range',
     },
+    {
+      key: 'moreno',
+      title: 'MORENO',
+      origin: 'Naples, Italy',
+      category: t.partners.items[3]?.specialty ?? 'Italian Espresso & Turkish Coffee',
+      image: siteConfig.images.brandMoreno,
+      stageBgClass: 'bg-[#0B2240]',
+      imageFitClass: 'object-cover object-center',
+      sourceAlt: 'Caffe Moreno official Top Espresso, Super Bar, Gran Miscela Bar and Extra Bar lineup',
+    },
   ];
 
   return (
@@ -99,8 +109,8 @@ export function B2BSolutions({
           </p>
         </Reveal>
 
-        {/* 3 Tall Vertical Obsidian Studio Pedestal Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+        {/* 4 Tall Vertical Obsidian Studio Pedestal Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-6 items-stretch">
           {brands.map((brand, idx) => (
             <Reveal key={brand.key} delay={idx * 0.1} y={30} className="flex">
               <motion.button

@@ -357,6 +357,11 @@ export const translations: Record<Language, TranslationContent> = {
           origin: 'United Kingdom',
           specialty: 'تشاي وماتشا نقي 100%',
         },
+        {
+          name: 'MORENO',
+          origin: 'Naples, Italy',
+          specialty: 'Italian Espresso & Turkish Coffee',
+        },
       ],
     },
     b2b: {
@@ -773,6 +778,11 @@ export const translations: Record<Language, TranslationContent> = {
           name: 'ZUMA',
           origin: 'United Kingdom',
           specialty: 'Chai & 100% Pure Matcha',
+        },
+        {
+          name: 'MORENO',
+          origin: 'Naples, Italy',
+          specialty: 'Italian Espresso & Turkish Coffee',
         },
       ],
     },

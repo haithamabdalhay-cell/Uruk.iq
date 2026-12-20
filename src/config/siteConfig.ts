@@ -5,6 +5,7 @@ import academyLatteImg from '../assets/images/الاكاديمي.jpeg';
 import brandSweetbirdImg from '../assets/images/real_brand_sweetbird.jpg';
 import brandIlDogeImg from '../assets/images/real_brand_ildoge.jpg';
 import brandZumaImg from '../assets/images/real_brand_zuma.jpg';
+import brandMorenoImg from '../assets/images/real_brand_moreno.jpg';
 
 export interface SiteConfig {
   brand: {
@@ -47,6 +48,7 @@ export interface SiteConfig {
     brandSweetbird: string;
     brandIlDoge: string;
     brandZuma: string;
+    brandMoreno: string;
   };
 }
 
@@ -87,6 +89,7 @@ export const siteConfig: SiteConfig = {
     brandSweetbird: brandSweetbirdImg,
     brandIlDoge: brandIlDogeImg,
     brandZuma: brandZumaImg,
+    brandMoreno: brandMorenoImg,
   },
 };
 

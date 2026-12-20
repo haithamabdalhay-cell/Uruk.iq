@@ -1,4 +1,4 @@
-export type BrandCatalogKey = 'sweetbird' | 'il_doge' | 'zuma';
+export type BrandCatalogKey = 'sweetbird' | 'il_doge' | 'zuma' | 'moreno';
 
 export interface BrandCatalogItem {
   id: string;
@@ -215,10 +215,35 @@ export const BRAND_CATALOGS: Record<BrandCatalogKey, BrandCatalogData> = {
       { id: 'zm-9', name: 'ZUMA White Chocolate Sauce', groupKey: 'sauces', pack: '1.89L · 4/CTN' },
     ],
   },
+
+  moreno: {
+    key: 'moreno',
+    title: 'MORENO',
+    origin: 'Naples, Italy',
+    subtitleAr: 'Neapolitan espresso beans, capsules, and Turkish coffee.',
+    subtitleEn: 'Neapolitan espresso beans, capsules, and Turkish coffee.',
+    groups: [
+      { key: 'all', labelAr: 'All', labelEn: 'All' },
+      { key: 'espresso_beans', labelAr: 'Espresso Beans', labelEn: 'Espresso Beans' },
+      { key: 'capsules', labelAr: 'Capsules', labelEn: 'Capsules' },
+      { key: 'turkish', labelAr: 'Turkish Coffee', labelEn: 'Turkish Coffee' },
+    ],
+    items: [
+      { id: 'mr-1', name: 'Moreno Espresso Napoletano Capsules', groupKey: 'capsules', pack: 'Piece · 100/CTN' },
+      { id: 'mr-2', name: 'Moreno Extra Bar Caffe', groupKey: 'espresso_beans', pack: 'Piece · 6/CTN' },
+      { id: 'mr-3', name: 'Moreno Gran Miscela Bar Caffe', groupKey: 'espresso_beans', pack: 'Piece · 6/CTN' },
+      { id: 'mr-4', name: 'Moreno Nespresso Aroma Top', groupKey: 'capsules', pack: 'Piece · 22/CTN' },
+      { id: 'mr-5', name: 'Moreno Super Bar Caffe', groupKey: 'espresso_beans', pack: 'Piece · 6/CTN' },
+      { id: 'mr-6', name: 'Moreno Top Espresso Caffe 111', groupKey: 'espresso_beans', pack: 'Piece' },
+      { id: 'mr-7', name: 'Moreno Top Espresso Caffe 1kg', groupKey: 'espresso_beans', pack: '1KG · 6/CTN' },
+      { id: 'mr-8', name: 'Turkish Coffee 500g', groupKey: 'turkish', pack: '500g · Piece' },
+    ],
+  },
 };
 
 export const BRAND_CATALOG_LIST: BrandCatalogData[] = [
   BRAND_CATALOGS.sweetbird,
   BRAND_CATALOGS.il_doge,
   BRAND_CATALOGS.zuma,
+  BRAND_CATALOGS.moreno,
 ];

@@ -29,12 +29,14 @@ const brandImages: Record<BrandCatalogKey, string> = {
   sweetbird: siteConfig.images.brandSweetbird,
   il_doge: siteConfig.images.brandIlDoge,
   zuma: siteConfig.images.brandZuma,
+  moreno: siteConfig.images.brandMoreno,
 };
 
 const brandStageBg: Record<BrandCatalogKey, string> = {
   sweetbird: 'bg-[#F3E8D3]',
   il_doge: 'bg-white',
   zuma: 'bg-[#1B1E23]',
+  moreno: 'bg-[#0B2240]',
 };
 
 export function BrandCatalogModal({
