@@ -32,8 +32,10 @@ export interface SiteConfig {
   };
   socialLinks: {
     instagram: string;
+    instagramHandle: string;
     facebook: string;
     linkedin: string;
+    location: string;
     digitalBusinessCard: string;
   };
   catalog: {
@@ -72,9 +74,11 @@ export const siteConfig: SiteConfig = {
     webPortalUrl: '',
   },
   socialLinks: {
-    instagram: 'https://www.instagram.com/',
-    facebook: 'https://www.facebook.com/',
+    instagram: 'https://www.instagram.com/uruk.supply/',
+    instagramHandle: '@uruk.supply',
+    facebook: 'https://www.facebook.com/profile.php?id=61589426964959',
     linkedin: 'https://www.linkedin.com/',
+    location: 'https://maps.app.goo.gl/CNDrCzuTBMaT4Crf6?g_st=ac',
     digitalBusinessCard: 'https://haithamabdalhay-cell.github.io/Bc/',
   },
   catalog: {

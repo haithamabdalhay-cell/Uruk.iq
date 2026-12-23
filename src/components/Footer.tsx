@@ -1,4 +1,4 @@
-import { MessageCircle, Phone } from 'lucide-react';
+import { MapPin, MessageCircle, Phone } from 'lucide-react';
 import { Language, TranslationContent } from '../i18n/translations';
 import { buildWhatsAppUrl, siteConfig } from '../config/siteConfig';
 import { UrukBrandMark } from './UrukBrandMark';
@@ -124,6 +124,69 @@ export function Footer({ lang, t, onOpenAppModal, onReplayIntro }: FooterProps) 
                   </a>
                 </div>
               </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 pt-1 text-xs">
+              {siteConfig.socialLinks.instagram && (
+                <a
+                  href={siteConfig.socialLinks.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.footer.instagramLabel}
+                  className="inline-flex items-center gap-2 px-3 py-2 bg-[#16120E] border border-[#C5A059]/25 hover:border-[#C5A059]/60 rounded-[4px] text-[#F5EFE4] hover:text-[#DBB96B] transition-colors"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.75}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-3.5 h-3.5 text-[#C5A059]"
+                    aria-hidden="true"
+                  >
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                  </svg>
+                  <span dir="ltr">{siteConfig.socialLinks.instagramHandle}</span>
+                </a>
+              )}
+
+              {siteConfig.socialLinks.facebook && (
+                <a
+                  href={siteConfig.socialLinks.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-3 py-2 bg-[#16120E] border border-[#C5A059]/25 hover:border-[#C5A059]/60 rounded-[4px] text-[#F5EFE4] hover:text-[#DBB96B] transition-colors"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.75}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-3.5 h-3.5 text-[#C5A059]"
+                    aria-hidden="true"
+                  >
+                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                  </svg>
+                  <span>{t.footer.facebookLabel}</span>
+                </a>
+              )}
+
+              {siteConfig.socialLinks.location && (
+                <a
+                  href={siteConfig.socialLinks.location}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-3 py-2 bg-[#16120E] border border-[#C5A059]/25 hover:border-[#C5A059]/60 rounded-[4px] text-[#F5EFE4] hover:text-[#DBB96B] transition-colors"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-[#C5A059]" aria-hidden="true" />
+                  <span>{t.footer.locationLabel}</span>
+                </a>
+              )}
             </div>
 
             {siteConfig.socialLinks.digitalBusinessCard && (

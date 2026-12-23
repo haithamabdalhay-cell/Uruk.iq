@@ -208,6 +208,9 @@ export interface TranslationContent {
     callLabel: string;
     whatsappLabel: string;
     appCta: string;
+    instagramLabel: string;
+    facebookLabel: string;
+    locationLabel: string;
     digitalCard: string;
     copyright: string;
   };
@@ -628,6 +631,9 @@ export const translations: Record<Language, TranslationContent> = {
       callLabel: 'اتصال',
       whatsappLabel: 'واتساب',
       appCta: 'تفعيل التطبيق',
+      instagramLabel: 'إنستغرام',
+      facebookLabel: 'فيسبوك',
+      locationLabel: 'الموقع',
       digitalCard: 'البطاقة الرقمية',
       copyright: 'URUK — Born in Mesopotamia.',
     },
@@ -1050,6 +1056,9 @@ export const translations: Record<Language, TranslationContent> = {
       callLabel: 'Call',
       whatsappLabel: 'WhatsApp',
       appCta: 'Request Access',
+      instagramLabel: 'Instagram',
+      facebookLabel: 'Facebook',
+      locationLabel: 'Location',
       digitalCard: 'Digital Card',
       copyright: 'URUK — Born in Mesopotamia.',
     },
